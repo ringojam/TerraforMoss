@@ -1,0 +1,12 @@
+{
+  "type": "terraformoss:dev_processing",
+  "input": {
+    "count": 2,
+    "item": "minecraft:stone"
+  },
+  "processing_time": 100,
+  "result": {
+    "count": 1,
+    "id": "minecraft:cobblestone"
+  }
+}

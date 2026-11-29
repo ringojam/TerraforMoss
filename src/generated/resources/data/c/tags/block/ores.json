@@ -1,0 +1,11 @@
+{
+  "values": [
+    "terraformoss:moss_ore",
+    "terraformoss:deepslate_moss_ore",
+    "terraformoss:dense_moss_ore",
+    "terraformoss:deepslate_dense_moss_ore",
+    "terraformoss:industrial_moss_ore",
+    "terraformoss:deepslate_industrial_moss_ore",
+    "terraformoss:nether_industrial_moss_ore"
+  ]
+}

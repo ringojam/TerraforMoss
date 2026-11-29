@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "terraformoss:industrial_moss_ore_small",
+    "terraformoss:industrial_moss_ore_medium",
+    "terraformoss:industrial_moss_ore_large",
+    "terraformoss:industrial_moss_ore_buried"
+  ],
+  "step": "underground_ores"
+}

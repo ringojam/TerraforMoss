@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "terraformoss:block/industrial_moss_ore"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_moss_stone_11": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terraformoss:moss_stone_11"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "terraformoss:moss_stone_12"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_moss_stone_11"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "terraformoss:moss_stone_12"
+    ]
+  }
+}

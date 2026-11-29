@@ -1,0 +1,49 @@
+package terraformoss.datagen;
+
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import terraformoss.Terraformoss;
+import terraformoss.registry.ModBlocks;
+import terraformoss.registry.ModTags;
+
+final class ModBlockTagsProvider extends BlockTagsProvider {
+    ModBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup,
+                         ExistingFileHelper existingFiles) {
+        super(output, lookup, Terraformoss.MOD_ID, existingFiles);
+    }
+
+    @Override
+    protected void addTags(HolderLookup.Provider provider) {
+        // 苔石 of every fold. 1重 = vanilla moss block.
+        tag(ModTags.Blocks.MOSS_STONES).add(Blocks.MOSS_BLOCK);
+        ModBlocks.mossStones().forEach(block -> {
+            tag(ModTags.Blocks.MOSS_STONES).add(block.get());
+            // Provisional: hoe is the fast tool (like vanilla moss); drops with any tool or by hand.
+            tag(BlockTags.MINEABLE_WITH_HOE).add(block.get());
+        });
+
+        // Ores: pickaxe. Moss ore = any pickaxe (wood+), dense = stone+, industrial = iron+ (provisional).
+        ModBlocks.ORES.forEach(ore -> {
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ore.get());
+            tag(Tags.Blocks.ORES).add(ore.get());
+        });
+        tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.DENSE_MOSS_ORE.get(), ModBlocks.DEEPSLATE_DENSE_MOSS_ORE.get());
+        tag(BlockTags.NEEDS_IRON_TOOL).add(ModBlocks.INDUSTRIAL_MOSS_ORE.get(),
+                ModBlocks.DEEPSLATE_INDUSTRIAL_MOSS_ORE.get(), ModBlocks.NETHER_INDUSTRIAL_MOSS_ORE.get());
+
+        tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(ModBlocks.MOSS_ORE.get(), ModBlocks.DENSE_MOSS_ORE.get(),
+                ModBlocks.INDUSTRIAL_MOSS_ORE.get());
+        tag(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).add(ModBlocks.DEEPSLATE_MOSS_ORE.get(),
+                ModBlocks.DEEPSLATE_DENSE_MOSS_ORE.get(), ModBlocks.DEEPSLATE_INDUSTRIAL_MOSS_ORE.get());
+        tag(Tags.Blocks.ORES_IN_GROUND_NETHERRACK).add(ModBlocks.NETHER_INDUSTRIAL_MOSS_ORE.get());
+
+        // Vanilla: breaking a block in this tag angers nearby piglins. No custom AI / tick logic.
+        tag(BlockTags.GUARDED_BY_PIGLINS).add(ModBlocks.NETHER_INDUSTRIAL_MOSS_ORE.get());
+    }
+}
