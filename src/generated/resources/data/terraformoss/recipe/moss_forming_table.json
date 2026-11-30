@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "terraformoss:moss_ball"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "SBS",
+    "PPP",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "terraformoss:moss_forming_table"
+  }
+}

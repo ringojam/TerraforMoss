@@ -3,7 +3,7 @@
 Usage (from the project root):
     py -I tools/textures/generate_textures.py
 
-Output: src/main/resources/assets/terraformoss/textures/{item,block}/
+Output: src/main/resources/assets/terraformoss/textures/{item,block,gui}/
 Only Python's standard library is used. Placeholder art only; replace with real textures later.
 Ore textures are *overlays*: the block models put them on top of the vanilla stone / deepslate / netherrack
 textures, so no vanilla image is copied into this repository.
@@ -28,12 +28,12 @@ def write_png(path, px):
 
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'wb') as f:
-        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 16, 16, 8, 6, 0, 0, 0))
+        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', len(px[0]), len(px), 8, 6, 0, 0, 0))
                 + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
 
 
-def canvas(fill=CLEAR):
-    return [[fill for _ in range(16)] for _ in range(16)]
+def canvas(fill=CLEAR, size=16):
+    return [[fill for _ in range(size)] for _ in range(size)]
 
 
 def rgba(c, a=255):
@@ -273,6 +273,323 @@ def nether_industrial_moss_ore_overlay():
     return px
 
 
+# ---- Phase 2: processing ------------------------------------------------------------------------------
+
+def moss_plate():
+    # Flat rectangular plate: green face, darker pressed edge, light diagonal sheen.
+    px = canvas()
+    rnd = random.Random(500)
+    for y in range(4, 13):
+        for x in range(1, 15):
+            if y in (4, 12) and x in (1, 14):
+                continue
+            c = (84, 128, 48) if y < 11 else (52, 86, 32)
+            if y < 11 and (x - y) in (-1, 0):
+                c = (140, 186, 90)
+            px[y][x] = rgba(scale(c, rnd.choice((0.92, 1.0, 1.06))))
+    outline(px, rgba((30, 52, 20)))
+    return px
+
+
+STONE = [(104, 104, 104), (118, 118, 118), (128, 128, 128), (138, 138, 138)]
+
+
+def stone_base(seed, dark=1.0):
+    rnd = random.Random(seed)
+    px = canvas()
+    for y in range(16):
+        for x in range(16):
+            px[y][x] = rgba(scale(rnd.choice(STONE), dark))
+    return px
+
+
+def frame(px, color):
+    for i in range(16):
+        px[0][i] = px[15][i] = px[i][0] = px[i][15] = rgba(color)
+
+
+# Tier 1 machines are primitive: wood and stone, no metal.
+WOOD = [(150, 112, 66), (162, 122, 72), (140, 104, 60), (172, 132, 80)]
+WOOD_DARK = (92, 66, 36)
+
+
+def wood_base(seed, dark=1.0, horizontal=True):
+    """Plank-like wood: grain lines along rows (or columns), seams every 4 pixels."""
+    rnd = random.Random(seed)
+    px = canvas()
+    for y in range(16):
+        for x in range(16):
+            line = y if horizontal else x
+            c = rnd.choice(WOOD) if line % 4 else WOOD_DARK
+            px[y][x] = rgba(scale(c, dark))
+    return px
+
+
+def moss_press_side():
+    # Wooden frame (posts and beams) holding two pressing boards with moss squeezed between them.
+    px = wood_base(510, horizontal=False)
+    rnd = random.Random(511)
+    for y in range(16):
+        for x in range(16):
+            post = x in (0, 1, 14, 15)
+            beam = y in (0, 1, 14, 15)
+            if post or beam:
+                px[y][x] = rgba(WOOD_DARK if (x in (0, 15) or y in (0, 15)) else (118, 86, 48))
+    for x in range(2, 14):
+        px[4][x] = px[11][x] = rgba((182, 146, 96))   # pressing boards
+        px[5][x] = px[12][x] = rgba((120, 88, 50))
+    for y in range(6, 11):
+        for x in range(3, 13):
+            px[y][x] = rgba(rnd.choice(GREENS[1:4]))
+    for y in range(2, 4):
+        px[y][7] = px[y][8] = rgba((70, 52, 28))      # screw rod
+    return px
+
+
+def moss_press_top():
+    # Top beam with the wooden screw handle (cross bar) in the middle.
+    px = wood_base(520)
+    frame(px, WOOD_DARK)
+    for i in range(3, 13):
+        px[7][i] = px[8][i] = rgba((110, 80, 44))
+    for y in range(6, 10):
+        for x in range(6, 10):
+            px[y][x] = rgba((80, 58, 30))
+    return px
+
+
+def moss_press_bottom():
+    px = wood_base(530, dark=0.8)
+    frame(px, WOOD_DARK)
+    return px
+
+
+def moss_grinder_side():
+    # Two stacked millstones (upper / lower) with a seam where the moss powder comes out.
+    px = stone_base(540)
+    for x in range(16):
+        px[7][x] = rgba((60, 60, 60))
+        px[8][x] = rgba((88, 88, 88))
+    rnd = random.Random(541)
+    for x in range(1, 15, 2):
+        if rnd.random() < 0.6:
+            px[8][x] = rgba(GREENS[rnd.randrange(2, 5)])  # powder in the seam
+    frame(px, (72, 72, 72))
+    return px
+
+
+def moss_grinder_top():
+    # Round upper millstone with a feed hole and a wooden handle.
+    px = stone_base(550, dark=0.9)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d > 7.6:
+                px[y][x] = rgba((70, 70, 70))
+            elif d > 6.8:
+                px[y][x] = rgba((96, 96, 96))
+            elif d < 1.6:
+                px[y][x] = rgba(GREENS[0])          # feed hole with moss
+    for y in range(2, 6):
+        px[y][11] = px[y][12] = rgba(WOOD[1])       # handle
+    px[2][11] = px[2][12] = rgba(WOOD_DARK)
+    return px
+
+
+def moss_grinder_bottom():
+    px = stone_base(560, dark=0.75)
+    frame(px, (60, 60, 60))
+    return px
+
+
+def moss_forming_table_top():
+    # Wooden work surface with a moss plate, a chisel and a small mallet.
+    px = wood_base(570)
+    frame(px, WOOD_DARK)
+    for y in range(3, 8):
+        for x in range(3, 9):
+            px[y][x] = rgba(GREENS[2] if (x + y) % 3 else GREENS[3])   # moss plate being shaped
+    for i in range(6):
+        px[9 + i // 2][9 + i] = rgba((120, 120, 124))                 # chisel blade (stone)
+    px[9][8] = rgba(WOOD_DARK)
+    for y in range(3, 7):
+        px[y][12] = rgba(WOOD_DARK)                                    # mallet handle
+    for x in range(11, 14):
+        px[2][x] = px[3][x] = rgba((112, 112, 116))                    # mallet head (stone)
+    return px
+
+
+def moss_forming_table_side():
+    # Table top edge, legs and a shelf with moss balls.
+    px = canvas(rgba((0, 0, 0)))
+    wood = wood_base(580)
+    for y in range(16):
+        for x in range(16):
+            px[y][x] = wood[y][x]
+    for x in range(16):
+        px[0][x] = px[3][x] = rgba(WOOD_DARK)
+    for y in range(4, 16):
+        for x in range(2, 14):
+            if x not in (2, 3, 12, 13):
+                px[y][x] = rgba(scale(WOOD[2], 0.55))                 # shadow under the table
+    for x in range(4, 12):
+        px[10][x] = rgba(WOOD[3])                                      # shelf
+    for x in (5, 8, 10):
+        px[9][x] = rgba(GREENS[3])
+    return px
+
+
+def moss_forming_table_bottom():
+    px = wood_base(590, dark=0.8)
+    frame(px, WOOD_DARK)
+    return px
+
+
+def hand_crank_wood():
+    # Hand crank mounting plate / arm: planks with a dark frame and four wooden pegs.
+    px = wood_base(610)
+    frame(px, WOOD_DARK)
+    for (x, y) in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        px[y][x] = rgba((70, 50, 26))
+    return px
+
+
+def hand_crank_part():
+    # Axle and grip made of compacted moss (like the moss rod / gear), with light bands.
+    rnd = random.Random(620)
+    px = canvas()
+    for y in range(16):
+        for x in range(16):
+            c = GREENS[2] if (y // 3) % 2 else GREENS[1]
+            px[y][x] = rgba(scale(c, rnd.choice((0.9, 1.0, 1.08))))
+    for x in range(16):
+        px[0][x] = px[15][x] = rgba((30, 52, 20))
+    return px
+
+
+def moss_dust():
+    # Small pile of green powder.
+    px = canvas()
+    rnd = random.Random(600)
+    for y in range(7, 14):
+        half = (y - 6) * 0.9
+        for x in range(16):
+            if abs(x - 7.5) <= half and rnd.random() < 0.9:
+                px[y][x] = rgba(rnd.choice(GREENS[1:]))
+    for (x, y) in ((3, 5), (12, 4), (10, 6), (5, 3)):
+        px[y][x] = rgba(GREENS[3])
+    outline(px, rgba((40, 66, 26)))
+    return px
+
+
+def moss_plate_n(fold):
+    # Thicker plate per fold; edge band and dots show the fold (like the moss stone colours).
+    px = moss_plate()
+    darken = 1.0 - 0.18 * (fold - 1)
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = px[y][x]
+            if a and (r, g, b) != (30, 52, 20):
+                px[y][x] = rgba(scale((r, g, b), darken))
+    base = (52, 86, 32)
+    for i in range(fold - 1):
+        y = min(13 + i, 14)
+        for x in range(2, 14):
+            px[y][x] = rgba(scale(base, 0.8 - 0.15 * i))
+    for k in range(fold):
+        for dx in (0, 1):
+            px[7][4 + 3 * k + dx] = px[8][4 + 3 * k + dx] = rgba((190, 230, 140))
+    outline(px, rgba((30, 52, 20)))
+    return px
+
+
+def moss_gear():
+    # Gear: ring with 8 teeth and a hole.
+    px = canvas()
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            d = math.hypot(dx, dy)
+            tooth = (int(round(math.degrees(math.atan2(dy, dx)) / 22.5)) % 2 == 0)
+            if 2.2 < d <= 5.2 or (5.2 < d <= 7.0 and tooth):
+                px[y][x] = rgba(GREENS[2] if d < 4 else GREENS[1])
+    outline(px, rgba((30, 52, 20)))
+    return px
+
+
+def moss_rod():
+    # Diagonal rod of compacted moss powder.
+    px = canvas()
+    for i in range(2, 14):
+        x, y = i, 15 - i
+        px[y][x] = rgba(GREENS[3])
+        if y + 1 < 16:
+            px[y + 1][x] = rgba(GREENS[1])
+    outline(px, rgba((30, 52, 20)))
+    return px
+
+
+def processing_gui():
+    """256x256 sheet: 176x206 background at (0,0); progress bar fill sprite (118x6) at (0,210).
+
+    Layout must match ProcessingMenu / ProcessingScreen (slot and bar positions).
+    """
+    w, h = 176, 206
+    px = canvas(size=256)
+    bg, light, shadow, black = (198, 198, 198), (255, 255, 255), (85, 85, 85), (0, 0, 0)
+    for y in range(h):
+        for x in range(w):
+            px[y][x] = rgba(bg)
+    # vanilla-like panel border with rounded corners
+    for x in range(2, w - 2):
+        px[0][x] = px[h - 1][x] = rgba(black)
+        px[1][x] = rgba(light)
+        px[h - 2][x] = rgba(shadow)
+    for y in range(2, h - 2):
+        px[y][0] = px[y][w - 1] = rgba(black)
+        px[y][1] = rgba(light)
+        px[y][w - 2] = rgba(shadow)
+    for (x, y) in ((0, 0), (1, 0), (0, 1), (w - 1, 0), (w - 2, 0), (w - 1, 1),
+                   (0, h - 1), (1, h - 1), (0, h - 2), (w - 1, h - 1), (w - 2, h - 1), (w - 1, h - 2)):
+        px[y][x] = CLEAR
+    px[1][1] = rgba(black)
+    px[h - 2][w - 2] = rgba(black)
+
+    def sunken(x0, y0, sw, sh, inner=(139, 139, 139)):
+        for y in range(y0, y0 + sh):
+            for x in range(x0, x0 + sw):
+                if y == y0 or x == x0:
+                    c = (55, 55, 55)
+                elif y == y0 + sh - 1 or x == x0 + sw - 1:
+                    c = light
+                else:
+                    c = inner
+                px[y][x] = rgba(c)
+
+    sunken(43, 23, 18, 18)    # input slot (item at 44,24)
+    sunken(115, 23, 18, 18)   # output slot (item at 116,24)
+    for r in range(3):
+        for c in range(9):
+            sunken(7 + 18 * c, 123 + 18 * r, 18, 18)
+    for c in range(9):
+        sunken(7 + 18 * c, 181, 18, 18)
+    # arrow between the slots (JEI click area: ProcessingMenu.ARROW_X/Y/WIDTH/HEIGHT = 68, 25, 23, 13)
+    for y in range(29, 34):
+        for x in range(68, 84):
+            px[y][x] = rgba((139, 139, 139))
+    for i in range(7):
+        for y in range(31 - i, 32 + i):
+            px[y][90 - i] = rgba((139, 139, 139))
+    # progress bar frame (fill area 118x6 at 29,73)
+    sunken(28, 72, 120, 8, inner=(100, 100, 100))
+    # (the work button at y 86..103 is a vanilla widget drawn by the screen)
+    # progress bar fill sprite
+    for y in range(210, 216):
+        for x in range(118):
+            px[y][x] = rgba(lerp((150, 210, 90), (60, 120, 40), (y - 210) / 5))
+    return px
+
+
 def main():
     items = {
         'moss_ball': moss_ball,
@@ -289,11 +606,33 @@ def main():
         'industrial_moss_ore_overlay': industrial_moss_ore_overlay,
         'nether_industrial_moss_ore_overlay': nether_industrial_moss_ore_overlay,
     })
+    items['moss_plate'] = moss_plate
+    items.update({
+        'moss_dust': moss_dust,
+        'moss_plate_2': lambda: moss_plate_n(2),
+        'moss_plate_3': lambda: moss_plate_n(3),
+        'moss_gear': moss_gear,
+        'moss_rod': moss_rod,
+    })
+    blocks.update({
+        'moss_press_side': moss_press_side,
+        'moss_press_top': moss_press_top,
+        'moss_press_bottom': moss_press_bottom,
+        'moss_grinder_side': moss_grinder_side,
+        'moss_grinder_top': moss_grinder_top,
+        'moss_grinder_bottom': moss_grinder_bottom,
+        'moss_forming_table_side': moss_forming_table_side,
+        'moss_forming_table_top': moss_forming_table_top,
+        'moss_forming_table_bottom': moss_forming_table_bottom,
+        'hand_crank_wood': hand_crank_wood,
+        'hand_crank_part': hand_crank_part,
+    })
+    write_png(os.path.join(OUT, 'gui', 'processing.png'), processing_gui())
     for name, fn in items.items():
         write_png(os.path.join(OUT, 'item', name + '.png'), fn())
     for name, fn in blocks.items():
         write_png(os.path.join(OUT, 'block', name + '.png'), fn())
-    print(f'wrote {len(items)} item and {len(blocks)} block textures to {OUT}')
+    print(f'wrote {len(items)} item, {len(blocks)} block and 1 gui textures to {OUT}')
 
 
 if __name__ == '__main__':

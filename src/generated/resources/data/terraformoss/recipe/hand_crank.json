@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "terraformoss:moss_dust"
+    },
+    "G": {
+      "item": "terraformoss:moss_gear"
+    },
+    "P": {
+      "item": "terraformoss:moss_plate_2"
+    },
+    "R": {
+      "item": "terraformoss:moss_rod"
+    }
+  },
+  "pattern": [
+    "DGD",
+    "PRP",
+    "DGD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "terraformoss:hand_crank"
+  }
+}

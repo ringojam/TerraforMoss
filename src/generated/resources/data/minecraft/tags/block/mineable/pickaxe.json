@@ -6,6 +6,7 @@
     "terraformoss:deepslate_dense_moss_ore",
     "terraformoss:industrial_moss_ore",
     "terraformoss:deepslate_industrial_moss_ore",
-    "terraformoss:nether_industrial_moss_ore"
+    "terraformoss:nether_industrial_moss_ore",
+    "terraformoss:moss_grinder"
   ]
 }

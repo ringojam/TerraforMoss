@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "terraformoss:block/moss_grinder_bottom",
+    "side": "terraformoss:block/moss_grinder_side",
+    "top": "terraformoss:block/moss_grinder_top"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "variants": {
+    "angle=0,facing=down": {
+      "model": "terraformoss:block/hand_crank",
+      "x": 180
+    },
+    "angle=0,facing=east": {
+      "model": "terraformoss:block/hand_crank",
+      "x": 90,
+      "y": 90
+    },
+    "angle=0,facing=north": {
+      "model": "terraformoss:block/hand_crank",
+      "x": 90
+    },
+    "angle=0,facing=south": {
+      "model": "terraformoss:block/hand_crank",
+      "x": 90,
+      "y": 180
+    },
+    "angle=0,facing=up": {
+      "model": "terraformoss:block/hand_crank"
+    },
+    "angle=0,facing=west": {
+      "model": "terraformoss:block/hand_crank",
+      "x": 90,
+      "y": 270
+    },
+    "angle=1,facing=down": {
+      "model": "terraformoss:block/hand_crank_90",
+      "x": 180
+    },
+    "angle=1,facing=east": {
+      "model": "terraformoss:block/hand_crank_90",
+      "x": 90,
+      "y": 90
+    },
+    "angle=1,facing=north": {
+      "model": "terraformoss:block/hand_crank_90",
+      "x": 90
+    },
+    "angle=1,facing=south": {
+      "model": "terraformoss:block/hand_crank_90",
+      "x": 90,
+      "y": 180
+    },
+    "angle=1,facing=up": {
+      "model": "terraformoss:block/hand_crank_90"
+    },
+    "angle=1,facing=west": {
+      "model": "terraformoss:block/hand_crank_90",
+      "x": 90,
+      "y": 270
+    },
+    "angle=2,facing=down": {
+      "model": "terraformoss:block/hand_crank_180",
+      "x": 180
+    },
+    "angle=2,facing=east": {
+      "model": "terraformoss:block/hand_crank_180",
+      "x": 90,
+      "y": 90
+    },
+    "angle=2,facing=north": {
+      "model": "terraformoss:block/hand_crank_180",
+      "x": 90
+    },
+    "angle=2,facing=south": {
+      "model": "terraformoss:block/hand_crank_180",
+      "x": 90,
+      "y": 180
+    },
+    "angle=2,facing=up": {
+      "model": "terraformoss:block/hand_crank_180"
+    },
+    "angle=2,facing=west": {
+      "model": "terraformoss:block/hand_crank_180",
+      "x": 90,
+      "y": 270
+    },
+    "angle=3,facing=down": {
+      "model": "terraformoss:block/hand_crank_270",
+      "x": 180
+    },
+    "angle=3,facing=east": {
+      "model": "terraformoss:block/hand_crank_270",
+      "x": 90,
+      "y": 90
+    },
+    "angle=3,facing=north": {
+      "model": "terraformoss:block/hand_crank_270",
+      "x": 90
+    },
+    "angle=3,facing=south": {
+      "model": "terraformoss:block/hand_crank_270",
+      "x": 90,
+      "y": 180
+    },
+    "angle=3,facing=up": {
+      "model": "terraformoss:block/hand_crank_270"
+    },
+    "angle=3,facing=west": {
+      "model": "terraformoss:block/hand_crank_270",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

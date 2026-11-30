@@ -1,0 +1,11 @@
+{
+  "type": "terraformoss:forming",
+  "ingredient": {
+    "item": "terraformoss:moss_plate"
+  },
+  "input_count": 1,
+  "required_moe": 32,
+  "result": {
+    "id": "terraformoss:moss_gear"
+  }
+}

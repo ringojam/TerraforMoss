@@ -1,0 +1,138 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        }
+      },
+      "from": [
+        2,
+        12,
+        2
+      ],
+      "to": [
+        14,
+        16,
+        14
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#part"
+        },
+        "east": {
+          "texture": "#part"
+        },
+        "north": {
+          "texture": "#part"
+        },
+        "south": {
+          "texture": "#part"
+        },
+        "up": {
+          "texture": "#part"
+        },
+        "west": {
+          "texture": "#part"
+        }
+      },
+      "from": [
+        7,
+        8,
+        7
+      ],
+      "to": [
+        9,
+        12,
+        9
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        }
+      },
+      "from": [
+        2,
+        6,
+        7
+      ],
+      "to": [
+        10,
+        8,
+        9
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#part"
+        },
+        "east": {
+          "texture": "#part"
+        },
+        "north": {
+          "texture": "#part"
+        },
+        "south": {
+          "texture": "#part"
+        },
+        "up": {
+          "texture": "#part"
+        },
+        "west": {
+          "texture": "#part"
+        }
+      },
+      "from": [
+        1,
+        1,
+        6.5
+      ],
+      "to": [
+        4,
+        6,
+        9.5
+      ]
+    }
+  ],
+  "textures": {
+    "part": "terraformoss:block/hand_crank_part",
+    "particle": "terraformoss:block/hand_crank_wood",
+    "wood": "terraformoss:block/hand_crank_wood"
+  }
+}

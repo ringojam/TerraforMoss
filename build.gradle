@@ -138,9 +138,10 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
-// Development-only verification recipes (terraformoss.dev) must never ship. See docs/architecture.md.
+// Verification-only recipes (recipe/<kind>/test/, see ModRecipeProvider#buildTestRecipes) must never ship.
+// They stay available in development runs, which load build/resources/main instead of the jar.
 tasks.named('jar', Jar).configure {
-    exclude('data/terraformoss/recipe/dev/**')
+    exclude('data/terraformoss/recipe/*/test/**')
 }
 
 tasks.withType(JavaCompile).configureEach {

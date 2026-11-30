@@ -1,0 +1,11 @@
+{
+  "type": "terraformoss:pressing",
+  "ingredient": {
+    "item": "minecraft:clay_ball"
+  },
+  "input_count": 1,
+  "required_moe": 8,
+  "result": {
+    "id": "minecraft:brick"
+  }
+}

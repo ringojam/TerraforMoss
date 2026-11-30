@@ -1,0 +1,11 @@
+{
+  "type": "terraformoss:forming",
+  "ingredient": {
+    "item": "terraformoss:moss_dust"
+  },
+  "input_count": 2,
+  "required_moe": 32,
+  "result": {
+    "id": "terraformoss:moss_rod"
+  }
+}

@@ -3,6 +3,7 @@ package terraformoss.registry;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -10,9 +11,14 @@ import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import terraformoss.Terraformoss;
+import terraformoss.content.block.GrinderBlock;
+import terraformoss.content.block.HandCrankBlock;
+import terraformoss.content.block.ProcessingBlock;
+import terraformoss.recipe.ProcessingKind;
 
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Terraformoss.MOD_ID);
@@ -55,6 +61,41 @@ public final class ModBlocks {
             DENSE_MOSS_ORE, DEEPSLATE_DENSE_MOSS_ORE,
             INDUSTRIAL_MOSS_ORE, DEEPSLATE_INDUSTRIAL_MOSS_ORE, NETHER_INDUSTRIAL_MOSS_ORE);
 
+    // ---- Machines (Tier 1, manual) ------------------------------------------------------------------
+    // All share ProcessingBlock / ProcessingBlockEntity / ProcessingMenu; only constructor arguments differ.
+    // Properties are provisional. Wooden machines: axe; stone machines: pickaxe; all drop by hand too.
+
+    /** 苔プレス機 (moss press): wooden frame and pressing plates. GUI work button. */
+    public static final DeferredBlock<ProcessingBlock> MOSS_PRESS = BLOCKS.register("moss_press",
+            () -> new ProcessingBlock(machineProperties(MapColor.WOOD, SoundType.WOOD), ProcessingKind.PRESSING,
+                    ModBlockEntities.MOSS_PRESS, ModMenus.MOSS_PRESS, () -> SoundEvents.PISTON_EXTEND));
+
+    /** 苔粉砕機 (moss grinder): stone mill. Powered by jumping on top (Tier 1 only), no work button. */
+    public static final DeferredBlock<GrinderBlock> MOSS_GRINDER = BLOCKS.register("moss_grinder",
+            () -> new GrinderBlock(machineProperties(MapColor.STONE, SoundType.STONE), ProcessingKind.GRINDING,
+                    ModBlockEntities.MOSS_GRINDER, ModMenus.MOSS_GRINDER, () -> SoundEvents.GRINDSTONE_USE));
+
+    /** 苔成形台 (moss forming table): wooden workbench with tools. GUI work button. */
+    public static final DeferredBlock<ProcessingBlock> MOSS_FORMING_TABLE = BLOCKS.register("moss_forming_table",
+            () -> new ProcessingBlock(machineProperties(MapColor.WOOD, SoundType.WOOD), ProcessingKind.FORMING,
+                    ModBlockEntities.MOSS_FORMING_TABLE, ModMenus.MOSS_FORMING_TABLE,
+                    () -> SoundEvents.UI_STONECUTTER_TAKE_RESULT));
+
+    /** Creative tab / iteration order. */
+    public static final List<DeferredBlock<? extends ProcessingBlock>> MACHINES =
+            List.of(MOSS_PRESS, MOSS_GRINDER, MOSS_FORMING_TABLE);
+
+    // ---- Power sources (Tier 1) ---------------------------------------------------------------------
+
+    /** ハンドクランク (hand crank): attached directly to one machine, 128 μMoE per turn. Provisional properties. */
+    public static final DeferredBlock<HandCrankBlock> HAND_CRANK = BLOCKS.register("hand_crank",
+            () -> new HandCrankBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(1.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY)));
+
     private ModBlocks() {
     }
 
@@ -81,6 +122,10 @@ public final class ModBlocks {
             list.add(BLOCKS.registerSimpleBlock(mossStoneId(fold), mossStoneProperties()));
         }
         return Collections.unmodifiableList(list);
+    }
+
+    private static BlockBehaviour.Properties machineProperties(MapColor color, SoundType sound) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(2.0F).sound(sound);
     }
 
     /**

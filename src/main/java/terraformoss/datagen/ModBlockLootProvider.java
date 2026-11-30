@@ -46,6 +46,10 @@ final class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.INDUSTRIAL_MOSS_ORE.get());
         dropSelf(ModBlocks.DEEPSLATE_INDUSTRIAL_MOSS_ORE.get());
         dropSelf(ModBlocks.NETHER_INDUSTRIAL_MOSS_ORE.get());
+
+        // Machines drop themselves; their contents are dropped by the block (ProcessingBlock#onRemove).
+        ModBlocks.MACHINES.forEach(machine -> dropSelf(machine.get()));
+        dropSelf(ModBlocks.HAND_CRANK.get());
     }
 
     private LootTable.Builder mossOreDrops(Block ore) {

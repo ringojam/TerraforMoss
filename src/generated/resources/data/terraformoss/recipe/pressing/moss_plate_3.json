@@ -1,0 +1,11 @@
+{
+  "type": "terraformoss:pressing",
+  "ingredient": {
+    "item": "terraformoss:moss_stone_3"
+  },
+  "input_count": 1,
+  "required_moe": 2048,
+  "result": {
+    "id": "terraformoss:moss_plate_3"
+  }
+}

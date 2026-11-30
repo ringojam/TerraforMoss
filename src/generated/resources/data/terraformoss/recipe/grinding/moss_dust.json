@@ -1,0 +1,11 @@
+{
+  "type": "terraformoss:grinding",
+  "ingredient": {
+    "item": "terraformoss:moss_ball"
+  },
+  "input_count": 1,
+  "required_moe": 8,
+  "result": {
+    "id": "terraformoss:moss_dust"
+  }
+}

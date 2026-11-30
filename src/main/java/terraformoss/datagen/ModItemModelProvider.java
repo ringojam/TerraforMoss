@@ -15,5 +15,6 @@ final class ModItemModelProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
         ModItems.MOSS_BALLS.forEach(item -> basicItem(item.get()));
+        ModItems.MATERIALS.forEach(item -> basicItem(item.get()));
     }
 }

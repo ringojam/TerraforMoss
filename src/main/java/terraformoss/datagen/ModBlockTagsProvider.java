@@ -43,6 +43,11 @@ final class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.DEEPSLATE_DENSE_MOSS_ORE.get(), ModBlocks.DEEPSLATE_INDUSTRIAL_MOSS_ORE.get());
         tag(Tags.Blocks.ORES_IN_GROUND_NETHERRACK).add(ModBlocks.NETHER_INDUSTRIAL_MOSS_ORE.get());
 
+        // Machines: fast tool by material, but they drop by hand too (no requiresCorrectToolForDrops).
+        tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.MOSS_PRESS.get(), ModBlocks.MOSS_FORMING_TABLE.get(),
+                ModBlocks.HAND_CRANK.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.MOSS_GRINDER.get());
+
         // Vanilla: breaking a block in this tag angers nearby piglins. No custom AI / tick logic.
         tag(BlockTags.GUARDED_BY_PIGLINS).add(ModBlocks.NETHER_INDUSTRIAL_MOSS_ORE.get());
     }

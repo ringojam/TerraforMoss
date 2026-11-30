@@ -26,8 +26,12 @@ MOD ID `terraformoss`、ベースパッケージ `terraformoss`、文字コー�
 ## パッケージ構成
 
 `docs/architecture.md` を参照。要点:
-- `registry/` DeferredRegister・タグ / `datagen/` Provider / `compat/jei/` JEI 連携（他パッケージから参照禁止）/ `dev/` 開発専用検証コンテンツ / `gametest/` GameTest。
-- `content/` `recipe/` `core/` `api/` `network/` `client/` は必要になった時点で作る。将来用の空クラス・未使用インターフェースを作らない。
+- `registry/` DeferredRegister・タグ / `api/` 外部向け IF（`MoeReceiver`）/ `core/` MC 非依存ロジック（`MoeUnits` など）/ `recipe/` 独自レシピ / `content/` Block・BlockEntity / `menu/` メニュー / `client/` クライアント専用 / `compat/jei/` JEI 連携（他パッケージから参照禁止）/ `datagen/` Provider / `gametest/` GameTest。
+- 加工装置を追加するときは `docs/architecture.md`「次の加工装置を追加する手順」に従い、`ProcessingBlockEntity` / `ProcessingBlock` / `ProcessingMenu` / `ProcessingScreen` / `ProcessingRecipe` を再利用する（装置ごとのコピー実装をしない）。
+- エネルギーは MoE（`long` の μMoE、浮動小数点禁止）。表示は `MoeUnits` を使う。
+- 動力源は加工装置に直付けし、`MoeReceiver.attachedTo` で受け取り先を取得して `acceptMoe` を呼ぶ（Tier 3 まで蓄積・輸送なし）。
+- `network/` は独自パケット（現在はレシピ選択のみ）。クライアントからの要求は必ずサーバー側で検証する。`content/item/` は必要になった時点で作る。将来用の空クラス・未使用インターフェースを作らない。
+- 検証用レシピは `recipe/<kind>/test/` に置き、配布 jar から除外する（正式コンテンツと混ぜない）。
 
 ## コーディング方針
 
@@ -45,7 +49,7 @@ MOD ID `terraformoss`、ベースパッケージ `terraformoss`、文字コー�
 - **ゲームバランスを独自に確定しない。**
 - **指示された Phase の範囲を超えて実装しない。** Phase 完了後は次 Phase を自動で始めず、ユーザーの指示を待つ。
 - **新しい加工レシピを実装する場合、JEI 対応（カテゴリ・レシピ登録・Catalyst）を実装要件に含める。** 方式は `docs/architecture.md`「独自加工レシピと JEI の連携方式」に従い、レシピ内容をゲーム処理と JEI 表示で二重管理しない。
-- 加工動力（人力・水力・MoE・SP）を単一エネルギー規格にまとめない。
+- 加工エネルギーは MoE に統一する（Phase 3 で決定。Phase 0 の「単一規格にまとめない」方針を置き換え）。SP は MoE とは別規格。
 - **既存の設計記録（docs/、本ファイル、コード中のコメント）を尊重する。** 変更する場合は理由を記録する。ファイルを上書き・削除する前に内容を確認する。
 - 実行していないテストを成功扱いしない。GUI が必要な確認は手動確認手順として記録する。
 - 作業完了時は `docs/implementation-status.md` を更新する。
