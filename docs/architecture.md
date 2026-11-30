@@ -7,12 +7,13 @@
 | パッケージ | 役割 |
 |---|---|
 | `terraformoss` | `@Mod` エントリポイント `Terraformoss`（`MOD_ID`、`id(path)`）、`TranslationKeys`（登録物以外の翻訳キー） |
-| `terraformoss.registry` | DeferredRegister とタグキー（`ModBlocks` `ModItems` `ModBlockEntities` `ModMenus` `ModRecipes` `ModCreativeTabs` `ModTags` `ModLootModifiers`） |
+| `terraformoss.registry` | DeferredRegister とタグキー（`ModBlocks` `ModItems` `ModBlockEntities` `ModMenus` `ModRecipes` `ModCreativeTabs` `ModTags` `ModLootModifiers`）、建材の一括登録 `BuildingBlocks`（Phase B1） |
 | `terraformoss.api.energy` | `MoeReceiver`（MoE の受け取り口、`attachedTo` で直付けの受け取り先を取得） |
 | `terraformoss.core.energy` | `MoeUnits`（MoE の単位定義と表示。MC 非依存） |
 | `terraformoss.core.processing` | MC 非依存の純粋ロジック: `ProcessingProgress`（μMoE の進捗）、`ProcessingState`（GUI 表示状態） |
 | `terraformoss.recipe` | 加工レシピ: `ProcessingKind`（加工種別）、`ProcessingRecipe`（全種別共通のレシピとシリアライザ）、`ProcessingRecipes`（候補の取得）、`RecipeCodecs`（厳密な Codec）。環境変質: `EnvironmentalRecipe`、`EnvironmentalRecipes`（入力ブロック別の索引）。クラフト用工具: `ToolCraftingRecipe`。原始加工設備: `DryingRecipe`、`CuttingRecipe`、`StationRecipes` |
 | `terraformoss.content.block` | `ProcessingBlock`（加工装置の共通ブロック）、`GrinderBlock`（Tier 1 粉砕機：ジャンプ駆動）、`HandCrankBlock`（直付け動力源）、`EnvironmentalTransformBlock`（環境変質の対象ブロック）、`DryingRackBlock` / `CuttingBoardBlock` / `ItemHolderInteraction`（原始加工設備、Phase 7） |
+| `terraformoss.content.building` | 建材の定義（Phase B1）: `BuildingMaterialSet`（基本ブロック + 派生形状・名前・マップ色）、`ConcreteTilePattern`（タイル 8 模様） |
 | `terraformoss.content.item` | `HammerItem`（苔ハンマー：石のツルハシ相当 + 黒曜石の高速破壊、クラフト用工具） |
 | `terraformoss.loot` | `ReplaceDropsModifier`（Global Loot Modifier：条件一致時にドロップを置き換える。苔ブロック × 苔ハンマー） |
 | `terraformoss.content.blockentity` | `ProcessingBlockEntity`（全加工装置共通。装置ごとのサブクラスなし）、`ItemHolderBlockEntity`（乾燥棚・切断台の 1 スタック保持、Phase 7） |
@@ -466,6 +467,38 @@ randomTick → EnvironmentalRecipes.forBlock（入力ブロックの索引）→
 ### 自動化（今回は未実装、将来を妨げない形）
 
 ホッパー搬入出・Capability の公開・ディスペンサー・クランク・MoE による加工・並列加工はなし。保持は `ItemHolderBlockEntity` の 1 スタックに閉じているため、将来は同じ BlockEntity に `IItemHandler` を追加すれば自動化できる。
+
+## 建材シリーズ（Phase B1）
+
+メインの技術進行とは独立した装飾用ブロック群。グラフィック優先で、レシピ・地下生成・特殊機能はない（クリエイティブ専用）。
+
+### 構成
+
+| 要素 | 内容 |
+|---|---|
+| `content.building.BuildingMaterialSet` | 1 素材の定義（record）: カテゴリ（`MARBLE` / `BRICKS` / `CORK` / `CONCRETE_TILES` = タブ順）、基本 ID、派生用の語幹（`marble_bricks` → `marble_brick_stairs`）、日英の名前と語幹、マップ色、柱か、形状の集合（`Shape`: `BASE` / `STAIRS` / `SLAB` / `WALL` / `SHEET`）。名前は言語 datagen 専用 |
+| `content.building.ConcreteTilePattern` | タイル 8 模様（ID の一部と日英の名前） |
+| `registry.BuildingBlocks` | 定義リスト（タブ順）と一括登録。**既存の `ModBlocks.BLOCKS` / `ModItems.ITEMS` に登録**（DeferredRegister は増やさない）。`Terraformoss` のコンストラクタで `BuildingBlocks.init()` を呼んでクラスを初期化する |
+| `registry.ModCreativeTabs.BUILDING` | `terraformoss:building`（メインタブの直後）。アイコン = 大理石レンガ。メインタブ・バニラのタブには入れない |
+| datagen | `ModBlockStateProvider#buildingMaterial`、ルート、タグ、言語がすべて `BuildingBlocks.entries()` をループ（一覧を二重に持たない） |
+
+- ブロッククラスはバニラのみ: 基本 = `Block`（柱 = `RotatedPillarBlock`）、`StairBlock` / `SlabBlock` / `WallBlock`（`forceSolidOn`、バニラの塀と同じ）/ `CarpetBlock`（コルクの薄板）。派生形状は基本ブロックの性質をコピー。BlockEntity・Tick・Random Tick・独自通信・独自描画・Connected Textures なし。
+- モデルはバニラの親モデル（`cube_all` / `cube_column` / `stairs` / `slab` / `wall` / `carpet`）。全形状が基本テクスチャ `block/<基本 ID>` を共有（柱は `<id>` + `<id>_top`）。ダブルハーフブロックのモデル = 基本ブロックのモデル。
+- ルート: 全形状が自身をドロップ、ハーフブロックはバニラの `createSlabItemTable`（ダブルで 2 個）。
+- タグ: コルク = `mineable/axe`、他 = `mineable/pickaxe`。`minecraft:stairs` / `slabs` / `walls`（ブロック・アイテム）。`walls` により他の塀と接続する。
+
+### テクスチャ（`tools/textures/building/`）
+
+| モジュール | 内容 |
+|---|---|
+| `common.py` | 色操作（HLS の明度・彩度）、端で折り返すノイズ / Voronoi、彫刻の陰影（`relief`） |
+| `palette.py` | 16 色（`DyeColor` と同じ順・名前）の基本色（バニラのコンクリートに近い色）、レンガの色ごとの明度・彩度・目地色・明暗差、タイルの目地色、市松の 2 色目 |
+| `marble.py` / `bricks.py` / `cork.py` / `concrete_tiles.py` | 各系列。`TEXTURES = {名前: 関数}` |
+| `preview.py` | 確認用画像（`build/previews/building/`）。書き出した PNG を読み戻して合成する（ゲームと同じ画像）。拡大はニアレストネイバー |
+| `viewer.py` | ブラウザ用 3D プレビュー `build/previews/building/viewer.html`。**建材に限らず全ブロック**が対象。datagen の blockstate・ブロックモデルを解釈して描画する汎用レンダラー（ブロックごとのコードなし。ブロックを追加すれば `runData` 後に自動で表示）。バニラの親モデル・下地テクスチャは開発用の Minecraft リソース jar から読む。PNG は data URI で埋め込み、three.js（CDN）で描画 |
+
+- 16×16、すべて端で連続（模様の周期が 16 の約数、目地は境界の片側だけに 1 px。例外: 枠付きタイルは四辺に枠を描く）。乱数は固定シード。PNG の入出力は `tools/textures/pngio.py`（既存スクリプトと共用）。
+- ID は Java 側が正。Python 側の名前とずれると、モデル生成時の存在確認で `runData` が失敗し、`BuildingBlocksTest#modelTexturesExist` も失敗する。
 
 ## 独自加工レシピと JEI の連携方式
 

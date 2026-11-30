@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "terraformoss:block/white_pink_checker_tiles"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "terraformoss:block/white_red_checker_tiles"
+    }
+  }
+}

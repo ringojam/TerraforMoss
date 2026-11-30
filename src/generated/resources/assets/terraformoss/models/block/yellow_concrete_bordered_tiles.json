@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "terraformoss:block/yellow_concrete_bordered_tiles"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "terraformoss:block/compressed_cork"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "terraformoss:block/light_blue_concrete_rectangular_tile_slab"
+    },
+    "type=double": {
+      "model": "terraformoss:block/light_blue_concrete_rectangular_tiles"
+    },
+    "type=top": {
+      "model": "terraformoss:block/light_blue_concrete_rectangular_tile_slab_top"
+    }
+  }
+}

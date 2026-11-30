@@ -4,6 +4,8 @@ Usage (from the project root):
     py -I tools/textures/generate_textures.py
 
 Output: src/main/resources/assets/terraformoss/textures/{item,block,gui}/
+Building materials (Phase B1) come from the `building` package next to this file; their preview sheets go to
+build/previews/building/ (never packed into the jar).
 Only Python's standard library is used. Placeholder art only; replace with real textures later.
 Ore textures are *overlays*: the block models put them on top of the vanilla stone / deepslate / netherrack
 textures, so no vanilla image is copied into this repository.
@@ -11,25 +13,20 @@ textures, so no vanilla image is copied into this repository.
 import math
 import os
 import random
-import struct
 import sys
-import zlib
+
+# `py -I` (isolated mode) does not put the script directory on sys.path; the helper modules live next to it.
+# No __pycache__ in the source tree.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import building  # noqa: E402  (Phase B1 building materials + preview sheets)
+from pngio import write_png  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'terraformoss', 'textures')
+PREVIEW_OUT = os.path.join(ROOT, 'build', 'previews', 'building')
 CLEAR = (0, 0, 0, 0)
-
-
-def write_png(path, px):
-    raw = b''.join(b'\x00' + bytes(c for p in row for c in p) for row in px)
-
-    def chunk(t, d):
-        return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
-
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'wb') as f:
-        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', len(px[0]), len(px), 8, 6, 0, 0, 0))
-                + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
 
 
 def canvas(fill=CLEAR, size=16):
@@ -889,6 +886,12 @@ def main():
     for name, fn in blocks.items():
         write_png(os.path.join(OUT, 'block', name + '.png'), fn())
     print(f'wrote {len(items)} item, {len(blocks)} block and 1 gui textures to {OUT}')
+
+    # Phase B1: building materials (tools/textures/building/). Previews are read back from the written PNGs.
+    count = building.write_textures(os.path.join(OUT, 'block'))
+    print(f'wrote {count} building material textures to {os.path.join(OUT, "block")}')
+    previews = building.write_previews(os.path.join(OUT, 'block'), PREVIEW_OUT, ROOT)
+    print(f'wrote {previews} preview files to {PREVIEW_OUT} (3D viewer: viewer.html)')
 
 
 if __name__ == '__main__':

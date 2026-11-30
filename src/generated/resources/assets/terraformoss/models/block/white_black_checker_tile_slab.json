@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "terraformoss:block/white_black_checker_tiles",
+    "side": "terraformoss:block/white_black_checker_tiles",
+    "top": "terraformoss:block/white_black_checker_tiles"
+  }
+}

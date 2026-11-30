@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "terraformoss:block/magenta_concrete_small_tiles",
+    "side": "terraformoss:block/magenta_concrete_small_tiles",
+    "top": "terraformoss:block/magenta_concrete_small_tiles"
+  }
+}

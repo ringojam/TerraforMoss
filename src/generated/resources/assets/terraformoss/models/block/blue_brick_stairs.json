@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "terraformoss:block/blue_bricks",
+    "side": "terraformoss:block/blue_bricks",
+    "top": "terraformoss:block/blue_bricks"
+  }
+}

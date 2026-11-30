@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "terraformoss:block/marble_pillar_top",
+    "side": "terraformoss:block/marble_pillar"
+  }
+}

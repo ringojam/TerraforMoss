@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "terraformoss:block/white_red_checker_tile_slab"
+    },
+    "type=double": {
+      "model": "terraformoss:block/white_red_checker_tiles"
+    },
+    "type=top": {
+      "model": "terraformoss:block/white_red_checker_tile_slab_top"
+    }
+  }
+}

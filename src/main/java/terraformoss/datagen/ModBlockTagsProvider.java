@@ -4,11 +4,14 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import terraformoss.Terraformoss;
+import terraformoss.content.building.BuildingMaterialSet.Category;
+import terraformoss.registry.BuildingBlocks;
 import terraformoss.registry.ModBlocks;
 import terraformoss.registry.ModTags;
 
@@ -64,5 +67,20 @@ final class ModBlockTagsProvider extends BlockTagsProvider {
 
         // Vanilla: breaking a block in this tag angers nearby piglins. No custom AI / tick logic.
         tag(BlockTags.GUARDED_BY_PIGLINS).add(ModBlocks.NETHER_INDUSTRIAL_MOSS_ORE.get());
+
+        // Phase B1 building materials: cork = axe, the rest = pickaxe (any tier). Vanilla shape tags, so walls
+        // connect to other walls and stairs / slabs / walls behave like the vanilla ones (mob pathing etc.).
+        BuildingBlocks.entries().forEach(entry -> entry.blocks().forEach((shape, holder) -> {
+            Block block = holder.get();
+            tag(entry.set().category() == Category.CORK ? BlockTags.MINEABLE_WITH_AXE : BlockTags.MINEABLE_WITH_PICKAXE)
+                    .add(block);
+            switch (shape) {
+                case STAIRS -> tag(BlockTags.STAIRS).add(block);
+                case SLAB -> tag(BlockTags.SLABS).add(block);
+                case WALL -> tag(BlockTags.WALLS).add(block);
+                case BASE, SHEET -> {
+                }
+            }
+        }));
     }
 }

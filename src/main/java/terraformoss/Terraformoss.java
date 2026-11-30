@@ -3,6 +3,7 @@ package terraformoss;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import terraformoss.registry.BuildingBlocks;
 import terraformoss.registry.ModBlockEntities;
 import terraformoss.registry.ModBlocks;
 import terraformoss.registry.ModCreativeTabs;
@@ -17,6 +18,7 @@ public final class Terraformoss {
     public static final String MOD_ID = "terraformoss";
 
     public Terraformoss(IEventBus modEventBus) {
+        BuildingBlocks.init(); // adds the building materials (Phase B1) to ModBlocks.BLOCKS / ModItems.ITEMS
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);

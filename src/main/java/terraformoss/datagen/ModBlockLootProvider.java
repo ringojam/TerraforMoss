@@ -19,7 +19,9 @@ import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import terraformoss.content.building.BuildingMaterialSet.Shape;
 import terraformoss.content.item.HammerItem;
+import terraformoss.registry.BuildingBlocks;
 import terraformoss.registry.ModBlocks;
 import terraformoss.registry.ModItems;
 
@@ -62,6 +64,15 @@ final class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.MOSS_ATTACHED_DIRT.get());
         add(ModBlocks.LEAF_MOLD.get(),
                 createSingleItemTableWithSilkTouch(ModBlocks.LEAF_MOLD.get(), ModItems.LEAF_MOLD_DUST.get()));
+
+        // Phase B1 building materials: every shape drops itself; a double slab drops 2 (vanilla slab table).
+        BuildingBlocks.entries().forEach(entry -> entry.blocks().forEach((shape, block) -> {
+            if (shape == Shape.SLAB) {
+                add(block.get(), createSlabItemTable(block.get()));
+            } else {
+                dropSelf(block.get());
+            }
+        }));
     }
 
     /**

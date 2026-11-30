@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "terraformoss:block/white_cork",
+    "side": "terraformoss:block/white_cork",
+    "top": "terraformoss:block/white_cork"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "terraformoss:block/white_concrete_large_tiles"
+    }
+  }
+}

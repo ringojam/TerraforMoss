@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "terraformoss:block/pink_concrete_large_tiles"
+  }
+}

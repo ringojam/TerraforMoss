@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "terraformoss:block/polished_marble",
+    "side": "terraformoss:block/polished_marble",
+    "top": "terraformoss:block/polished_marble"
+  }
+}

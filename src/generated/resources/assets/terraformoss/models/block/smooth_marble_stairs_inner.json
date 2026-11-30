@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "terraformoss:block/smooth_marble",
+    "side": "terraformoss:block/smooth_marble",
+    "top": "terraformoss:block/smooth_marble"
+  }
+}

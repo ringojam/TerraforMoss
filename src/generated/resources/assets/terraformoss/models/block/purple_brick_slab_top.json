@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "terraformoss:block/purple_bricks",
+    "side": "terraformoss:block/purple_bricks",
+    "top": "terraformoss:block/purple_bricks"
+  }
+}

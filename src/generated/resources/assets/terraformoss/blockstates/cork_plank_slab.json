@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "terraformoss:block/cork_plank_slab"
+    },
+    "type=double": {
+      "model": "terraformoss:block/cork_planks"
+    },
+    "type=top": {
+      "model": "terraformoss:block/cork_plank_slab_top"
+    }
+  }
+}

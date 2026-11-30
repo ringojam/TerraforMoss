@@ -4,6 +4,7 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
@@ -33,5 +34,10 @@ final class ModItemTagsProvider extends ItemTagsProvider {
         // Provisional: treated as a pickaxe (enchantable like one: efficiency, silk touch, fortune, unbreaking...).
         tag(ItemTags.PICKAXES).add(ModItems.HAMMER.get());
         tag(Tags.Items.MINING_TOOL_TOOLS).add(ModItems.HAMMER.get());
+
+        // Phase B1 building materials (block items of the shape tags)
+        copy(BlockTags.STAIRS, ItemTags.STAIRS);
+        copy(BlockTags.SLABS, ItemTags.SLABS);
+        copy(BlockTags.WALLS, ItemTags.WALLS);
     }
 }

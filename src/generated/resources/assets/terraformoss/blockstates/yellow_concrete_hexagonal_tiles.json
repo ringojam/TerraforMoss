@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "terraformoss:block/yellow_concrete_hexagonal_tiles"
+    }
+  }
+}

@@ -8,6 +8,7 @@ import terraformoss.core.environment.HumidityLevel;
 import terraformoss.core.environment.TemperatureLevel;
 import terraformoss.core.processing.ProcessingState;
 import terraformoss.recipe.ProcessingKind;
+import terraformoss.registry.BuildingBlocks;
 import terraformoss.registry.ModBlocks;
 import terraformoss.registry.ModCreativeTabs;
 import terraformoss.registry.ModItems;
@@ -25,6 +26,9 @@ final class ModLanguageProviders {
         @Override
         protected void addTranslations() {
             add(ModCreativeTabs.MAIN_TAB_TITLE_KEY, "Terraformoss");
+            add(ModCreativeTabs.BUILDING_TAB_TITLE_KEY, "Terraformoss - Building Materials");
+            BuildingBlocks.entries().forEach(entry -> entry.blocks()
+                    .forEach((shape, block) -> add(block.get(), entry.set().englishName(shape))));
 
             add(ModItems.MOSS_BALL.get(), "Moss Ball");
             add(ModItems.LARGE_MOSS_BALL.get(), "Large Moss Ball");
@@ -171,6 +175,9 @@ final class ModLanguageProviders {
         @Override
         protected void addTranslations() {
             add(ModCreativeTabs.MAIN_TAB_TITLE_KEY, "Terraformoss");
+            add(ModCreativeTabs.BUILDING_TAB_TITLE_KEY, "Terraformoss - 建材");
+            BuildingBlocks.entries().forEach(entry -> entry.blocks()
+                    .forEach((shape, block) -> add(block.get(), entry.set().japaneseName(shape))));
 
             add(ModItems.MOSS_BALL.get(), "苔玉");
             add(ModItems.LARGE_MOSS_BALL.get(), "大苔玉");

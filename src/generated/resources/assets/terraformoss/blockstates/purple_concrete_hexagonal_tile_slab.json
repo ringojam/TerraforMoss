@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "terraformoss:block/purple_concrete_hexagonal_tile_slab"
+    },
+    "type=double": {
+      "model": "terraformoss:block/purple_concrete_hexagonal_tiles"
+    },
+    "type=top": {
+      "model": "terraformoss:block/purple_concrete_hexagonal_tile_slab_top"
+    }
+  }
+}

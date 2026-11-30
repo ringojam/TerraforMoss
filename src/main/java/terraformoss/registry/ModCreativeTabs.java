@@ -12,6 +12,7 @@ public final class ModCreativeTabs {
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Terraformoss.MOD_ID);
 
     public static final String MAIN_TAB_TITLE_KEY = "itemGroup." + Terraformoss.MOD_ID;
+    public static final String BUILDING_TAB_TITLE_KEY = "itemGroup." + Terraformoss.MOD_ID + ".building";
 
     /**
      * Order: moss balls → intermediate materials → tools → moss stones (2..16) → environment blocks → ores →
@@ -35,6 +36,19 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.HAND_CRANK.get());
                         ModItems.STATION_ITEMS.forEach(item -> output.accept(item.get()));
                     })
+                    .build());
+
+    /**
+     * Building materials (Phase B1), right after the main tab. Order: marble → coloured bricks → cork → concrete
+     * tiles; within a material: block, stairs, slab, wall / sheet. Not added to the main or any vanilla tab.
+     */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BUILDING = CREATIVE_MODE_TABS.register(
+            "building", () -> CreativeModeTab.builder()
+                    .title(Component.translatable(BUILDING_TAB_TITLE_KEY))
+                    .icon(() -> BuildingBlocks.MARBLE_BRICKS.base().get().asItem().getDefaultInstance())
+                    .withTabsBefore(MAIN.getKey())
+                    .displayItems((parameters, output) -> BuildingBlocks.entries()
+                            .forEach(entry -> entry.blocks().values().forEach(block -> output.accept(block.get()))))
                     .build());
 
     private ModCreativeTabs() {

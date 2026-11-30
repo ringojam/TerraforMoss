@@ -1,0 +1,31 @@
+{
+  "values": [
+    "terraformoss:marble_stairs",
+    "terraformoss:polished_marble_stairs",
+    "terraformoss:marble_brick_stairs",
+    "terraformoss:marble_tile_stairs",
+    "terraformoss:smooth_marble_stairs",
+    "terraformoss:white_brick_stairs",
+    "terraformoss:orange_brick_stairs",
+    "terraformoss:magenta_brick_stairs",
+    "terraformoss:light_blue_brick_stairs",
+    "terraformoss:yellow_brick_stairs",
+    "terraformoss:lime_brick_stairs",
+    "terraformoss:pink_brick_stairs",
+    "terraformoss:gray_brick_stairs",
+    "terraformoss:light_gray_brick_stairs",
+    "terraformoss:cyan_brick_stairs",
+    "terraformoss:purple_brick_stairs",
+    "terraformoss:blue_brick_stairs",
+    "terraformoss:brown_brick_stairs",
+    "terraformoss:green_brick_stairs",
+    "terraformoss:red_brick_stairs",
+    "terraformoss:black_brick_stairs",
+    "terraformoss:cork_stairs",
+    "terraformoss:compressed_cork_stairs",
+    "terraformoss:cork_plank_stairs",
+    "terraformoss:cork_tile_stairs",
+    "terraformoss:white_cork_stairs",
+    "terraformoss:black_cork_stairs"
+  ]
+}

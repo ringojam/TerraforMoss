@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "terraformoss:block/cyan_concrete_herringbone_tiles"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "terraformoss:block/magenta_concrete_small_tile_slab"
+    },
+    "type=double": {
+      "model": "terraformoss:block/magenta_concrete_small_tiles"
+    },
+    "type=top": {
+      "model": "terraformoss:block/magenta_concrete_small_tile_slab_top"
+    }
+  }
+}

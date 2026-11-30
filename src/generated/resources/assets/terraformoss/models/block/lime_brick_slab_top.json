@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "terraformoss:block/lime_bricks",
+    "side": "terraformoss:block/lime_bricks",
+    "top": "terraformoss:block/lime_bricks"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "values": [
+    "terraformoss:marble_wall",
+    "terraformoss:polished_marble_wall",
+    "terraformoss:marble_brick_wall",
+    "terraformoss:marble_tile_wall",
+    "terraformoss:white_brick_wall",
+    "terraformoss:orange_brick_wall",
+    "terraformoss:magenta_brick_wall",
+    "terraformoss:light_blue_brick_wall",
+    "terraformoss:yellow_brick_wall",
+    "terraformoss:lime_brick_wall",
+    "terraformoss:pink_brick_wall",
+    "terraformoss:gray_brick_wall",
+    "terraformoss:light_gray_brick_wall",
+    "terraformoss:cyan_brick_wall",
+    "terraformoss:purple_brick_wall",
+    "terraformoss:blue_brick_wall",
+    "terraformoss:brown_brick_wall",
+    "terraformoss:green_brick_wall",
+    "terraformoss:red_brick_wall",
+    "terraformoss:black_brick_wall"
+  ]
+}

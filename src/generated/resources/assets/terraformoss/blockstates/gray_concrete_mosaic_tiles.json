@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "terraformoss:block/gray_concrete_mosaic_tiles"
+    }
+  }
+}

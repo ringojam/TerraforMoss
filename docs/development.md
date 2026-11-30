@@ -50,6 +50,12 @@
 
 - `/terraformoss environment [<x> <y> <z>]`（権限 2）: その座標の温度・湿度の段階と内訳（バイオーム、基本段階、加熱・冷却・加湿・乾燥・天候の段階数）を表示。キャッシュを使わない最新値。
 - 環境 HUD: ゲーム画面左上に現在地の温度・湿度（段階名）。キー H（操作設定の「Terraformoss」→「環境HUDの表示切り替え」で変更可）で表示 / 非表示。
+- 建材テクスチャの確認画像: `py -I tools/textures/generate_textures.py` を実行すると `build/previews/building/` に 10 枚（系列ごとのパレット、4×4・16×16 の敷き詰め、組み合わせ例）を出力する（Git 管理外・jar に入らない）。テクスチャの調整値は `tools/textures/building/palette.py` と各モジュール先頭の定数。
+- 3D プレビュー（全ブロック）: 同じスクリプトが `build/previews/building/viewer.html` も出力する。ダブルクリックでブラウザで開ける（サーバー不要、three.js を CDN から読むためネット接続が必要）。テクスチャを直したらスクリプトを再実行してページを再読み込みするだけで反映される。
+  - 対象: Terraformoss の全ブロック（建材・機械・設備・鉱石・環境ブロック・多重苔石）。生成済みの blockstate とブロックモデルをそのまま解釈して描画する（要素・面・UV・面の回転・blockstate の回転・uvlock・multipart）。バニラの親モデル（cube_all・stairs・wall など）と鉱石の下地（石・深層岩・ネザーラック）は開発用の Minecraft リソース jar（`build/moddev/artifacts/*client-extra*.jar`）から読む（ローカルのプレビューにのみ埋め込み、リポジトリ・jar には入れない）。
+  - 場面: 形状・状態の一覧（建材は階段・ハーフ・塀・薄板、それ以外は blockstate の全状態。例: ハンドクランク 6 方向 × 4 角度）・1 ブロック・床 16×16・壁 16×8・部屋（床材 + 壁材）・同じグループの比較・機械・設備の配置例（ハンドクランクを装置に取り付けた状態）。左右の矢印キーでブロックを切り替え。`viewer.html#scene=machines&material=moss_press` のように URL で場面を指定できる。
+  - Minecraft に近い面ごとの陰影（上 1.0 / 南北 0.8 / 東西 0.6 / 下 0.5）、ニアレストネイバー、カットアウト。スムースライティング・角の影・明るさレベル・霧・色付け（tint）・アニメーション・BlockEntityRenderer（乾燥棚・切断台の上のアイテム）は再現しないので、最終確認はゲーム内で行う。
+  - モデル・blockstate・名前は `src/generated/resources` から読む。ブロックを追加・変更したら先に `runData` を実行する。ファイルが見つからない場合はページとスクリプトの出力に表示される。
 - GameTest 用の空ストラクチャ: `py -I tools/structures/generate_empty_structure.py <name> <size>`（`empty`= 3×3×3、`empty7` = 7×7×7）。
 - 検証用レシピ（`recipe/<kind>/test/`、配布 jar から除外）: 粘土玉 ×1 / ×4 / ×8（レシピ選択）、昆布（高温以上）、雪玉（低温以下）、濡れたスポンジ（湿度 乾燥以下）、腐った肉（温暖～高温・湿度 普通以下）。開発環境の JEI でも確認できる。
 

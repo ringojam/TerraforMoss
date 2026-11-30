@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "terraformoss:block/orange_concrete_hexagonal_tiles",
+    "side": "terraformoss:block/orange_concrete_hexagonal_tiles",
+    "top": "terraformoss:block/orange_concrete_hexagonal_tiles"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "terraformoss:block/marble_slab"
+    },
+    "type=double": {
+      "model": "terraformoss:block/marble"
+    },
+    "type=top": {
+      "model": "terraformoss:block/marble_slab_top"
+    }
+  }
+}

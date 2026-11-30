@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "terraformoss:block/black_cork",
+    "side": "terraformoss:block/black_cork",
+    "top": "terraformoss:block/black_cork"
+  }
+}
