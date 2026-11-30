@@ -28,12 +28,19 @@ public final class ModTags {
         /** Blue ice (-3 steps). */
         public static final TagKey<Block> COLD_SOURCES_HIGH = BlockTags.create(Terraformoss.id("cold_sources/high"));
 
+        /** Blocks the hammer breaks at {@code HammerItem.FAST_BREAKING_SPEED} (speed only, drops unchanged). */
+        public static final TagKey<Block> HAMMER_FAST_BREAKING = BlockTags.create(Terraformoss.id("hammer_fast_breaking"));
+
         private Blocks() {
         }
     }
 
     public static final class Items {
         public static final TagKey<Item> MOSS_STONES = ItemTags.create(Terraformoss.id("moss_stones"));
+        /** Knives for the cutting board (Phase 7). Other mods' knives can be added to this tag. */
+        public static final TagKey<Item> KNIVES = ItemTags.create(Terraformoss.id("knives"));
+        /** Tools that {@code ToolCraftingRecipe} damages instead of consuming (the hammer). */
+        public static final TagKey<Item> CRAFTING_TOOLS = ItemTags.create(Terraformoss.id("crafting_tools"));
 
         private Items() {
         }

@@ -7,6 +7,7 @@ import terraformoss.registry.ModBlockEntities;
 import terraformoss.registry.ModBlocks;
 import terraformoss.registry.ModCreativeTabs;
 import terraformoss.registry.ModItems;
+import terraformoss.registry.ModLootModifiers;
 import terraformoss.registry.ModMenus;
 import terraformoss.registry.ModRecipes;
 
@@ -23,6 +24,7 @@ public final class Terraformoss {
         ModRecipes.RECIPE_TYPES.register(modEventBus);
         ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+        ModLootModifiers.LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
     }
 
     /** Creates a {@code terraformoss:<path>} resource location. */

@@ -1,0 +1,14 @@
+{
+  "type": "terraformoss:drying",
+  "chance": 1.0,
+  "environment": {
+    "max_humidity": "dry",
+    "min_temperature": "hot"
+  },
+  "ingredient": {
+    "tag": "minecraft:planks"
+  },
+  "result": {
+    "id": "terraformoss:dried_planks"
+  }
+}

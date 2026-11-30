@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "terraformoss:block/cutting_board",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "terraformoss:block/cutting_board"
+    },
+    "facing=south": {
+      "model": "terraformoss:block/cutting_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "terraformoss:block/cutting_board",
+      "y": 270
+    }
+  }
+}

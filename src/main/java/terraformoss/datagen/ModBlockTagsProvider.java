@@ -55,6 +55,13 @@ final class ModBlockTagsProvider extends BlockTagsProvider {
         tag(ModTags.Blocks.COLD_SOURCES_MEDIUM).add(Blocks.PACKED_ICE);
         tag(ModTags.Blocks.COLD_SOURCES_HIGH).add(Blocks.BLUE_ICE);
 
+        // Phase 7: wooden stations, axe (drop by hand too)
+        ModBlocks.STATIONS.forEach(station -> tag(BlockTags.MINEABLE_WITH_AXE).add(station.get()));
+        // Phase 6: environment blocks are dug with a shovel (they drop by hand too).
+        ModBlocks.ENVIRONMENT_BLOCKS.forEach(block -> tag(BlockTags.MINEABLE_WITH_SHOVEL).add(block.get()));
+        // Hammer: fast breaking only (drops still follow the stone tier). Crying obsidian is deliberately absent.
+        tag(ModTags.Blocks.HAMMER_FAST_BREAKING).add(Blocks.OBSIDIAN);
+
         // Vanilla: breaking a block in this tag angers nearby piglins. No custom AI / tick logic.
         tag(BlockTags.GUARDED_BY_PIGLINS).add(ModBlocks.NETHER_INDUSTRIAL_MOSS_ORE.get());
     }

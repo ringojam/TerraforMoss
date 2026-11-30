@@ -26,13 +26,16 @@ MOD ID `terraformoss`、ベースパッケージ `terraformoss`、文字コー�
 ## パッケージ構成
 
 `docs/architecture.md` を参照。要点:
-- `registry/` DeferredRegister・タグ / `api/` 外部向け IF（`MoeReceiver`）/ `core/` MC 非依存ロジック（`MoeUnits` など）/ `recipe/` 独自レシピ / `content/` Block・BlockEntity / `menu/` メニュー / `client/` クライアント専用 / `compat/jei/` JEI 連携（他パッケージから参照禁止）/ `datagen/` Provider / `gametest/` GameTest。
+- `registry/` DeferredRegister・タグ / `api/` 外部向け IF（`MoeReceiver`）/ `core/` MC 非依存ロジック（`MoeUnits` など）/ `recipe/` 独自レシピ / `content/` Block・BlockEntity / `menu/` メニュー / `client/` クライアント専用 / `loot/` Global Loot Modifier（バニラブロックのドロップ変更はルートテーブルを上書きせずこれを使う） / `compat/jei/` JEI 連携（他パッケージから参照禁止）/ `datagen/` Provider / `gametest/` GameTest。
 - 加工装置を追加するときは `docs/architecture.md`「次の加工装置を追加する手順」に従い、`ProcessingBlockEntity` / `ProcessingBlock` / `ProcessingMenu` / `ProcessingScreen` / `ProcessingRecipe` を再利用する（装置ごとのコピー実装をしない）。
 - エネルギーは MoE（`long` の μMoE、浮動小数点禁止）。表示は `MoeUnits` を使う。
 - 動力源は加工装置に直付けし、`MoeReceiver.attachedTo` で受け取り先を取得して `acceptMoe` を呼ぶ（Tier 3 まで蓄積・輸送なし）。
 - 温度・湿度は段階（`TemperatureLevel` 7 段階 / `HumidityLevel` 5 段階、比較は内部値 `value()`、JSON は ID。℃ / % は使わない）。`EnvironmentSampler`（装置は `EnvironmentCache` 経由）で取得する。環境の計算を各機械・HUD に重複実装しない。未ロードのチャンクを読まない（強制ロード禁止）。補正値は `EnvironmentCalculator` の定数、環境源はタグ（`ModTags`）で管理する。
 - 加工の環境条件はレシピの `environment` で定義し、判定は `ProcessingBlockEntity#acceptMoe` の 1 か所で行う。
-- `network/` は独自パケット（現在はレシピ選択のみ）。クライアントからの要求は必ずサーバー側で検証する。`content/item/` は必要になった時点で作る。将来用の空クラス・未使用インターフェースを作らない。
+- 設置ブロックの環境変質は `terraformoss:environmental_transformation` レシピ + `EnvironmentalTransformBlock`（Random Tick）で行い、処理は `EnvironmentalTransformation` の 1 か所。同じ入力に複数レシピは置かない（すべて無効になる）。
+- アイテムを 1 つ置いて加工する設置型の設備は `ItemHolderBlockEntity`（保存・同期）と `HeldItemRenderer`（描画）を再利用する。Random Tick の環境判定は `EnvironmentalTransformation#evaluate` を使う（乾燥棚と環境変質で共通）。
+- 道具を消費しないクラフトは `ToolCraftingRecipe`（`#terraformoss:crafting_tools`）を使う。`Item#getCraftingRemainingItem` は修理レシピで複製が起きるため使わない。
+- `network/` は独自パケット（現在はレシピ選択のみ）。クライアントからの要求は必ずサーバー側で検証する。`content/item/` はハンマー（Phase 6）で作成済み。将来用の空クラス・未使用インターフェースを作らない。
 - 検証用レシピは `recipe/<kind>/test/` に置き、配布 jar から除外する（正式コンテンツと混ぜない）。
 
 ## コーディング方針

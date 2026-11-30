@@ -51,6 +51,43 @@ final class ModLanguageProviders {
             add(ModItems.MOSS_PLATE_3.get(), "Triple Moss Plate");
             add(ModItems.MOSS_GEAR.get(), "Moss Gear");
             add(ModItems.MOSS_ROD.get(), "Moss Rod");
+            add(ModItems.MOSSY_CLAY_DUST.get(), "Mossy Clay Dust");
+            add(ModItems.LEAF_MOLD_DUST.get(), "Leaf Mold Dust");
+            add(ModItems.LARGE_MOSS_PLATE.get(), "Large Moss Plate");
+            add(ModItems.HAMMER.get(), "Moss Hammer");
+            add(ModBlocks.MOSSY_CLAY.get(), "Mossy Clay");
+            add(ModBlocks.ALTERED_MOSSY_CLAY.get(), "Altered Mossy Clay");
+            add(ModBlocks.MOSS_ATTACHED_DIRT.get(), "Moss-Attached Dirt");
+            add(ModBlocks.LEAF_MOLD.get(), "Leaf Mold");
+            add(TranslationKeys.JEI_ENVIRONMENTAL_TRANSFORMATION, "Environmental Transformation");
+            add(ModBlocks.DRYING_RACK.get(), "Drying Rack");
+            add(ModBlocks.CUTTING_BOARD.get(), "Cutting Board");
+            add(ModItems.KNIFE.get(), "Knife");
+            add(ModItems.MOSS_FIBER.get(), "Moss Fiber");
+            add(ModItems.DRIED_MOSS_FIBER.get(), "Dried Moss Fiber");
+            add(ModItems.DRIED_PLANKS.get(), "Dried Planks");
+            add(TranslationKeys.JEI_DRYING, "Drying");
+            add(TranslationKeys.JEI_CUTTING, "Cutting");
+            add(TranslationKeys.JEI_DRYING_RANDOM_TICK, "Dries on the drying rack (random tick)");
+            add(TranslationKeys.JEI_DRYING_AVERAGE, "Average drying time: about %s s");
+            add(TranslationKeys.JEI_CUTTING_TOOL, "Right-click the board holding the tool (middle slot)");
+            add(TranslationKeys.JEI_CUTTING_TOOL_DAMAGE, "Tool durability used: %s");
+            add(TranslationKeys.JEI_ENVIRONMENTAL_RANDOM_TICK, "Natural transformation (random tick)");
+            add(TranslationKeys.JEI_ENVIRONMENTAL_CHANCE, "Chance: %s%%");
+            add(TranslationKeys.JEI_ENVIRONMENTAL_AVERAGE, "Average time: about %s s");
+            add(TranslationKeys.JEI_ENVIRONMENTAL_AVERAGE_NOTE,
+                    "Theoretical mean at randomTickSpeed %s and 20 TPS while the block is in a random-ticked area. Not guaranteed.");
+            add(TranslationKeys.JEI_INFO_LEAF_MOLD_DROPS, "Breaking it normally drops Leaf Mold Dust.");
+            add(TranslationKeys.JEI_INFO_LEAF_MOLD_SILK_TOUCH, "Silk Touch is required to collect the Leaf Mold block itself.");
+            add(TranslationKeys.JEI_INFO_HAMMER_MINING, "Mines like a stone pickaxe (same speed and mining level).");
+            add(TranslationKeys.JEI_INFO_HAMMER_OBSIDIAN,
+                    "Breaks %s very quickly (it still does not drop, as with a stone pickaxe).");
+            add(TranslationKeys.JEI_INFO_HAMMER_CRAFTING, "Used as a tool in crafting recipes; it is returned after crafting.");
+            add(TranslationKeys.JEI_INFO_HAMMER_DURABILITY,
+                    "Each craft uses %s durability. The hammer breaks when it runs out.");
+            add(TranslationKeys.JEI_INFO_HAMMER_NO_REPAIR, "It cannot be repaired (anvil, crafting, grindstone, Mending).");
+            add(TranslationKeys.JEI_INFO_HAMMER_MOSS_ORE, "Crushing %s with it drops more Moss Balls (%s–%s before Fortune).");
+            add(TranslationKeys.JEI_INFO_HAMMER_MOSS_BLOCK, "Breaking a %s with it drops %s–%s Moss Balls instead of the block (not with Silk Touch).");
 
             add(ModBlocks.MOSS_PRESS.get(), "Moss Press");
             add(ModBlocks.MOSS_GRINDER.get(), "Moss Grinder");
@@ -160,6 +197,41 @@ final class ModLanguageProviders {
             add(ModItems.MOSS_PLATE_3.get(), "3重苔板");
             add(ModItems.MOSS_GEAR.get(), "苔ギア");
             add(ModItems.MOSS_ROD.get(), "苔ロッド");
+            add(ModItems.MOSSY_CLAY_DUST.get(), "苔粘土粉末");
+            add(ModItems.LEAF_MOLD_DUST.get(), "腐葉土の粉");
+            add(ModItems.LARGE_MOSS_PLATE.get(), "大苔板");
+            add(ModItems.HAMMER.get(), "苔ハンマー");
+            add(ModBlocks.MOSSY_CLAY.get(), "苔むした粘土");
+            add(ModBlocks.ALTERED_MOSSY_CLAY.get(), "変質した苔むした粘土");
+            add(ModBlocks.MOSS_ATTACHED_DIRT.get(), "付着した土");
+            add(ModBlocks.LEAF_MOLD.get(), "腐葉土");
+            add(TranslationKeys.JEI_ENVIRONMENTAL_TRANSFORMATION, "環境変質");
+            add(ModBlocks.DRYING_RACK.get(), "乾燥棚");
+            add(ModBlocks.CUTTING_BOARD.get(), "切断台");
+            add(ModItems.KNIFE.get(), "ナイフ");
+            add(ModItems.MOSS_FIBER.get(), "苔繊維");
+            add(ModItems.DRIED_MOSS_FIBER.get(), "乾燥苔繊維");
+            add(ModItems.DRIED_PLANKS.get(), "乾燥木材");
+            add(TranslationKeys.JEI_DRYING, "乾燥");
+            add(TranslationKeys.JEI_CUTTING, "切断");
+            add(TranslationKeys.JEI_DRYING_RANDOM_TICK, "乾燥棚に置いて自然乾燥（Random Tick）");
+            add(TranslationKeys.JEI_DRYING_AVERAGE, "平均乾燥時間の目安：約%s秒");
+            add(TranslationKeys.JEI_CUTTING_TOOL, "中央の工具を持って切断台を右クリック");
+            add(TranslationKeys.JEI_CUTTING_TOOL_DAMAGE, "工具の耐久値消費：%s");
+            add(TranslationKeys.JEI_ENVIRONMENTAL_RANDOM_TICK, "自然変質（Random Tick）");
+            add(TranslationKeys.JEI_ENVIRONMENTAL_CHANCE, "変質確率：%s%%");
+            add(TranslationKeys.JEI_ENVIRONMENTAL_AVERAGE, "平均変質時間の目安：約%s秒");
+            add(TranslationKeys.JEI_ENVIRONMENTAL_AVERAGE_NOTE,
+                    "randomTickSpeed %s・20 TPS で、ブロックが Random Tick の対象範囲にある場合の理論値です。保証値ではありません。");
+            add(TranslationKeys.JEI_INFO_LEAF_MOLD_DROPS, "通常破壊すると腐葉土の粉を得ます。");
+            add(TranslationKeys.JEI_INFO_LEAF_MOLD_SILK_TOUCH, "腐葉土そのものを回収するにはシルクタッチが必要です。");
+            add(TranslationKeys.JEI_INFO_HAMMER_MINING, "石のツルハシ相当の採掘能力（採掘速度・採掘レベル）を持ちます。");
+            add(TranslationKeys.JEI_INFO_HAMMER_OBSIDIAN, "%sを高速で破壊できます（石のツルハシと同じく、回収はできません）。");
+            add(TranslationKeys.JEI_INFO_HAMMER_CRAFTING, "クラフト加工の道具として使えます。クラフト後もハンマーは手元に残ります。");
+            add(TranslationKeys.JEI_INFO_HAMMER_DURABILITY, "クラフト加工1回ごとに耐久値を%s消費し、尽きると壊れます。");
+            add(TranslationKeys.JEI_INFO_HAMMER_NO_REPAIR, "修理できません（金床・クラフト・砥石・修繕のいずれも不可）。");
+            add(TranslationKeys.JEI_INFO_HAMMER_MOSS_ORE, "%sを砕くと苔玉のドロップが増えます（幸運なしで%s～%s個）。");
+            add(TranslationKeys.JEI_INFO_HAMMER_MOSS_BLOCK, "%sを壊すと、ブロックの代わりに苔玉が%s～%s個落ちます（シルクタッチ時を除く）。");
 
             add(ModBlocks.MOSS_PRESS.get(), "苔プレス機");
             add(ModBlocks.MOSS_GRINDER.get(), "苔粉砕機");

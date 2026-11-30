@@ -1,0 +1,11 @@
+{
+  "type": "terraformoss:pressing",
+  "ingredient": {
+    "item": "terraformoss:moss_plate"
+  },
+  "input_count": 4,
+  "required_moe": 128,
+  "result": {
+    "id": "terraformoss:large_moss_plate"
+  }
+}

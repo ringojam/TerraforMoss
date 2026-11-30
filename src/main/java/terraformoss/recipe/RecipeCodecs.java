@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import terraformoss.core.energy.MoeUnits;
 import terraformoss.core.environment.EnvironmentCondition;
 import terraformoss.core.environment.HumidityLevel;
+import terraformoss.core.environment.RandomTickChance;
 import terraformoss.core.environment.TemperatureLevel;
 
 /** Strict codecs shared by Terraformoss machine recipes. */
@@ -80,6 +81,16 @@ public final class RecipeCodecs {
                 String error = condition.validate();
                 return error == null ? DataResult.success(condition) : DataResult.error(() -> error);
             });
+
+    /** {@link #ENVIRONMENT} with at least one bound (random-tick recipes: environmental transformation, drying). */
+    public static final Codec<EnvironmentCondition> RESTRICTED_ENVIRONMENT = ENVIRONMENT.validate(condition ->
+            condition.isRestricted() ? DataResult.success(condition)
+                    : DataResult.error(() -> "The environment needs at least one bound"));
+
+    /** Chance per random tick: 0 < chance <= 1. */
+    public static final Codec<Float> CHANCE = Codec.FLOAT.validate(chance ->
+            RandomTickChance.isValidChance(chance) ? DataResult.success(chance)
+                    : DataResult.error(() -> "Chance must be > 0 and <= 1: " + chance));
 
     /** Levels travel as their explicit values (not ordinals). */
     private static final StreamCodec<ByteBuf, TemperatureLevel> TEMPERATURE_STREAM =

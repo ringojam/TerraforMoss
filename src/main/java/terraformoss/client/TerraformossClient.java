@@ -9,6 +9,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -18,8 +19,10 @@ import terraformoss.Terraformoss;
 import terraformoss.TranslationKeys;
 import terraformoss.client.hud.ClientEnvironmentState;
 import terraformoss.client.hud.EnvironmentHud;
+import terraformoss.client.renderer.HeldItemRenderer;
 import terraformoss.client.screen.ProcessingScreen;
 import terraformoss.menu.ProcessingMenu;
+import terraformoss.registry.ModBlockEntities;
 import terraformoss.registry.ModMenus;
 
 /**
@@ -40,6 +43,15 @@ public final class TerraformossClient {
         event.register(ModMenus.MOSS_PRESS.get(), TerraformossClient::withWorkButton);
         event.register(ModMenus.MOSS_FORMING_TABLE.get(), TerraformossClient::withWorkButton);
         event.register(ModMenus.MOSS_GRINDER.get(), TerraformossClient::grinder);
+    }
+
+    /** Items on the primitive stations (Phase 7): drying rack shelf top at 9/16, cutting board top at 2/16. */
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.DRYING_RACK.get(),
+                context -> new HeldItemRenderer(context, 9.0F / 16.0F));
+        event.registerBlockEntityRenderer(ModBlockEntities.CUTTING_BOARD.get(),
+                context -> new HeldItemRenderer(context, 2.0F / 16.0F));
     }
 
     @SubscribeEvent

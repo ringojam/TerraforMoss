@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_mossy_clay_dust": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terraformoss:mossy_clay_dust"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "terraformoss:moss_plate_from_mossy_clay_dust"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mossy_clay_dust"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "terraformoss:moss_plate_from_mossy_clay_dust"
+    ]
+  }
+}

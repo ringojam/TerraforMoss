@@ -7,24 +7,26 @@
 | パッケージ | 役割 |
 |---|---|
 | `terraformoss` | `@Mod` エントリポイント `Terraformoss`（`MOD_ID`、`id(path)`）、`TranslationKeys`（登録物以外の翻訳キー） |
-| `terraformoss.registry` | DeferredRegister とタグキー（`ModBlocks` `ModItems` `ModBlockEntities` `ModMenus` `ModRecipes` `ModCreativeTabs` `ModTags`） |
+| `terraformoss.registry` | DeferredRegister とタグキー（`ModBlocks` `ModItems` `ModBlockEntities` `ModMenus` `ModRecipes` `ModCreativeTabs` `ModTags` `ModLootModifiers`） |
 | `terraformoss.api.energy` | `MoeReceiver`（MoE の受け取り口、`attachedTo` で直付けの受け取り先を取得） |
 | `terraformoss.core.energy` | `MoeUnits`（MoE の単位定義と表示。MC 非依存） |
 | `terraformoss.core.processing` | MC 非依存の純粋ロジック: `ProcessingProgress`（μMoE の進捗）、`ProcessingState`（GUI 表示状態） |
-| `terraformoss.recipe` | 加工レシピ: `ProcessingKind`（加工種別）、`ProcessingRecipe`（全種別共通のレシピとシリアライザ）、`ProcessingRecipes`（候補の取得）、`RecipeCodecs`（厳密な Codec） |
-| `terraformoss.content.block` | `ProcessingBlock`（加工装置の共通ブロック）、`GrinderBlock`（Tier 1 粉砕機：ジャンプ駆動）、`HandCrankBlock`（直付け動力源） |
-| `terraformoss.content.blockentity` | `ProcessingBlockEntity`（全加工装置共通。装置ごとのサブクラスなし） |
+| `terraformoss.recipe` | 加工レシピ: `ProcessingKind`（加工種別）、`ProcessingRecipe`（全種別共通のレシピとシリアライザ）、`ProcessingRecipes`（候補の取得）、`RecipeCodecs`（厳密な Codec）。環境変質: `EnvironmentalRecipe`、`EnvironmentalRecipes`（入力ブロック別の索引）。クラフト用工具: `ToolCraftingRecipe`。原始加工設備: `DryingRecipe`、`CuttingRecipe`、`StationRecipes` |
+| `terraformoss.content.block` | `ProcessingBlock`（加工装置の共通ブロック）、`GrinderBlock`（Tier 1 粉砕機：ジャンプ駆動）、`HandCrankBlock`（直付け動力源）、`EnvironmentalTransformBlock`（環境変質の対象ブロック）、`DryingRackBlock` / `CuttingBoardBlock` / `ItemHolderInteraction`（原始加工設備、Phase 7） |
+| `terraformoss.content.item` | `HammerItem`（苔ハンマー：石のツルハシ相当 + 黒曜石の高速破壊、クラフト用工具） |
+| `terraformoss.loot` | `ReplaceDropsModifier`（Global Loot Modifier：条件一致時にドロップを置き換える。苔ブロック × 苔ハンマー） |
+| `terraformoss.content.blockentity` | `ProcessingBlockEntity`（全加工装置共通。装置ごとのサブクラスなし）、`ItemHolderBlockEntity`（乾燥棚・切断台の 1 スタック保持、Phase 7） |
 | `terraformoss.menu` | `ProcessingMenu`（加工装置共通のメニュー・同期） |
-| `terraformoss.client` | クライアント専用（`Dist.CLIENT`）: `TerraformossClient`（画面・GUI レイヤー・キーバインド登録）、`screen.ProcessingScreen`、`hud.EnvironmentHud` / `hud.ClientEnvironmentState` |
+| `terraformoss.client` | クライアント専用（`Dist.CLIENT`）: `TerraformossClient`（画面・GUI レイヤー・キーバインド・BlockEntityRenderer 登録）、`screen.ProcessingScreen`、`hud.EnvironmentHud` / `hud.ClientEnvironmentState`、`renderer.HeldItemRenderer` |
 | `terraformoss.compat.jei` | JEI 連携。**JEI からのみロードされる** |
 | `terraformoss.datagen` | Data Generation Provider 群（`DataGenerators` が入口） |
 | `terraformoss.network` | 独自パケット: `SelectRecipePayload`（レシピ選択要求、C2S）、`EnvironmentSyncPayload`（HUD 用環境値、S2C）、`ModNetwork`（登録とサーバー側検証） |
-| `terraformoss.core.environment` | 環境の純粋ロジック: `TemperatureLevel`、`HumidityLevel`、`EnvironmentSnapshot`、`EnvironmentCondition`、`EnvironmentCalculator` |
-| `terraformoss.environment` | 環境のワールド依存処理: `EnvironmentSampler`、`EnvironmentSources`、`EnvironmentCache`、`EnvironmentTexts`、`PlayerEnvironmentTracker` |
+| `terraformoss.core.environment` | 環境の純粋ロジック: `TemperatureLevel`、`HumidityLevel`、`EnvironmentSnapshot`、`EnvironmentCondition`、`EnvironmentCalculator`、`RandomTickChance`（環境変質の確率・平均時間） |
+| `terraformoss.environment` | 環境のワールド依存処理: `EnvironmentSampler`、`EnvironmentSources`、`EnvironmentCache`、`EnvironmentTexts`、`PlayerEnvironmentTracker`、`EnvironmentalTransformation`（環境変質の処理本体） |
 | `terraformoss.command` | `EnvironmentCommand`（`/terraformoss environment`） |
 | `terraformoss.gametest` | GameTest |
 
-未作成: `content.item`（独自 Item クラスが必要になったら）。Phase 0 の `terraformoss.dev` は Phase 2 で削除。Phase 2 の `WorkReceiver` / `WorkRecipe` / `PressingRecipe` / `PressBlock` / `PressBlockEntity` / `PressingRecipeCategory` は Phase 3 で MoE 対応の共通クラスに置き換えて削除した。
+`content.item` は Phase 6（ハンマー）で作成。Phase 0 の `terraformoss.dev` は Phase 2 で削除。Phase 2 の `WorkReceiver` / `WorkRecipe` / `PressingRecipe` / `PressBlock` / `PressBlockEntity` / `PressingRecipeCategory` は Phase 3 で MoE 対応の共通クラスに置き換えて削除した。
 
 ## ID・Registry
 
@@ -342,12 +344,128 @@
 - クライアント: `client.hud.ClientEnvironmentState`（最新値をメモリに保持。クライアント専用クラスに依存しない）、`client.hud.EnvironmentHud`（GUI レイヤー `terraformoss:environment_hud`）。左上 (8, 8) から 12 px 間隔で「Terraformoss / 温度：常温 / 湿度：普通」をシャドウ付きで描画。不完全なら「温度・湿度：取得不能」。描画中に環境計算はしない。
 - 非表示条件: プレイヤー・ワールドがない、F1、F3、GUI を開いている、HUD 無効。切り替えはキー H（操作設定で変更可、初期は表示、保存しない）。ワールド参加時・切断時に古い値を破棄。
 
-### 将来の環境利用（設計の記録、未実装）
+### 将来の環境利用（設計の記録）
 
-- 最初の通常プレート 32 枚は環境利用で製造できるようにする（完成済みのマシン筐体を要求しない）。
-- 通常プレート 4 枚をプレス加工 → 大プレート 1 枚。大プレート 7〜8 枚でマシン筐体。
+- 最初の通常プレートは環境利用で製造できるようにする（完成済みのマシン筐体を要求しない）。→ **Phase 6 で原始的な製造ルートとして実装**（下記「環境変質」）。まだ必須ルートではない。必要量は**苔板 64 枚**（ユーザー指示、2026-11-30。原始的なクラフトでは苔板 8 枚 → 大苔板 1 枚のため大苔板 8 枚分。当初の記録は 32 枚）。
+- **Tier 2 のバランス方針（ユーザー、2026-11-30、未実装）**: Tier 2 では 3重苔板が 32 枚必要になる予定。3重苔板は 3重苔石 1 個から作るため、苔ブロック換算で 32 × 81 = 2,592 個。バニラの苔（骨粉で増やす）だけで賄うには相当大規模な設備が必要だが不可能ではない、という水準を目標とする。Tier 1 の苔玉・苔ブロックのバランス（苔ブロック単品 → 苔玉 1、苔ハンマーで壊すと 2〜3）はこれで良いとの判断。
+- 通常プレート 4 枚をプレス加工 → 大プレート 1 枚（**Phase 6 で実装**: 苔板 ×4 → 大苔板、128 μMoE）。大プレート 7〜8 枚でマシン筐体（未実装）。
 - 苔の増殖・交配・食品加工も同じ環境システムを使う。
 - Tier 3 の熱電生成機は、溶岩・活性化溶岩と水・クーラントの組み合わせを直接判定する（周辺環境から出力を計算しない）。クーラントの消耗は後続。
+
+## 環境変質（Phase 6）
+
+設置されたブロックが、周辺の温度・湿度によって別のブロックへ変わる仕組み。Phase 5 の環境システム（`EnvironmentSampler` / `EnvironmentCalculator` / `EnvironmentCondition` / `RecipeCodecs.ENVIRONMENT` / `EnvironmentTexts`）をそのまま使い、作り直していない。
+
+### 構成
+
+| クラス | 役割 |
+|---|---|
+| `content.block.EnvironmentalTransformBlock` | 変質対象ブロックの共通クラス（`Properties#randomTicks()` で登録）。`randomTick` で `EnvironmentalTransformation` を呼ぶだけ。ブロックごとの処理の複製なし |
+| `environment.EnvironmentalTransformation` | 変質処理の唯一の実装（サーバーのみ）。結果を `Result`（`NO_RECIPE` / `CHANCE_FAILED` / `ENVIRONMENT_INCOMPLETE` / `CONDITION_UNMET` / `TRANSFORMED`）で返す |
+| `recipe.EnvironmentalRecipe` | レシピ（入力ブロック・出力ブロック・環境条件・確率）、MapCodec / StreamCodec、`Serializer` |
+| `recipe.EnvironmentalRecipes` | 入力ブロック別の索引。重複入力の扱い（下記）。サーバー・JEI 共通 |
+| `core.environment.RandomTickChance` | 確率判定・平均時間の理論値・確率の表示（MC 非依存、JUnit） |
+| `compat.jei.EnvironmentalRecipeCategory` | JEI「環境変質」カテゴリ（Catalyst なし） |
+
+### 処理の流れ（Random Tick、サーバーのみ）
+
+```
+randomTick → EnvironmentalRecipes.forBlock（入力ブロックの索引）→ なければ終了
+  → random.nextFloat() < chance ？（失敗なら環境を取得しない）
+  → EnvironmentSampler.sample（未ロードは読まない）→ 不完全なら終了
+  → EnvironmentCondition.test → 不成立なら終了
+  → level.setBlock(出力ブロックの既定状態, UPDATE_ALL)（destroyBlock ではないため元のブロックはドロップしない）
+```
+
+- MoE・BlockEntity・Scheduled Tick・進捗の保存・座標管理 Map・ワールド走査・強制ロードはいずれも使わない。対象ブロックは Random Tick の範囲内でそれぞれ独立に処理される。
+- 機械用の `EnvironmentCache` は使わない（Random Tick はまれで、ブロックには保持する場所がない）。確率判定に通ったときだけ環境を計算する。
+- 出力ブロックは Random Tick を持たない通常のブロック（変質レシピの入力にしない限り不要）。
+- バニラのブロックは対象にしない（Mixin なし）。レシピの入力は `EnvironmentalTransformBlock` に限り、それ以外は読み込み時にエラー。
+
+### レシピ（`terraformoss:environmental_transformation`）
+
+```json
+{
+  "type": "terraformoss:environmental_transformation",
+  "input": "terraformoss:mossy_clay",
+  "result": "terraformoss:altered_mossy_clay",
+  "environment": { "min_temperature": "hot", "min_humidity": "humid" },
+  "chance": 1.0
+}
+```
+
+- MoE 加工とは別のレシピタイプ。`required_moe` はない。`data/<ns>/recipe/environmental_transformation/*.json`。
+- 検証（読み込み時にエラー → そのレシピは読み込まれない）: 未知のブロック ID、空気（入力・出力）、`EnvironmentalTransformBlock` でない入力、入力 = 出力、`chance` が 0 以下・1 超・NaN・欠落、`environment` の欠落・境界なし（`{}`）・不明な段階 ID・min > max（`RecipeCodecs.ENVIRONMENT` の検証を再利用）。
+- **同じ入力ブロックに複数のレシピ**がある場合は、どれも選ばず**すべて無効**にし、レシピ ID 付きのエラーをログに出す（サーバー）。JEI にも表示しない。曖昧な自動選択はしない。
+- 索引はサーバーの `RecipeManager` インスタンスごとに 1 回作る。サーバーはデータパックの再読み込み（`/reload`、ワールド開始）ごとに新しい `RecipeManager` を作るため、再読み込み後は自動的に作り直される（弱参照で保持）。クライアント（JEI）は `effective(RecipeManager)` で毎回作る（キャッシュしない）。
+
+### 平均変質時間（JEI 表示）
+
+1 つのブロックが 1 tick に Random Tick を受ける確率は `randomTickSpeed / 4096`。確率 `c` のレシピの平均待ち時間は `4096 / (randomTickSpeed × c)` tick（既定値 3、c = 1 で約 1,365 tick ≒ **約 68 秒**）。プレイヤーの近く（Random Tick 対象のチャンク）にある場合の理論値で、保証値ではない（幾何分布なので長くかかることもある）。JEI ではこの行にツールチップで注記する。
+
+## ハンマーとクラフト用工具（Phase 6）
+
+- `content.item.HammerItem`（`TieredItem`、`Tiers.STONE`）。採掘はバニラの Tool データコンポーネントで、石のツルハシと同じ規則（`#incorrect_for_stone_tool` は回収不可、`#mineable/pickaxe` を速度 4.0 で採掘）の**前に** 1 つだけ規則を追加: `#terraformoss:hammer_fast_breaking`（黒曜石のみ）の速度 50.0。この規則は速度だけを変え、回収可否は石の規則に従う（黒曜石は回収できない）。黒曜石を回収可能にする場合は、同じタグに `correct_for_drops` の規則を石の規則より前に追加すればよい（他のブロック・他の道具に影響しない）。独自の採掘システム・範囲採掘・硬度変更はない。
+- `DiggerItem` は石のツールコンポーネントを強制するため継承せず、`TieredItem` を継承して `DiggerItem` の攻撃時の 2 メソッドを同じ内容で持つ。NeoForge の ItemAbility はツルハシと同じ。
+- 実効速度: 黒曜石（硬度 50）は「回収不可」の道具では 1/100 補正がかかるため、地上で約 5 秒（ダイヤのツルハシ約 9.4 秒、石のツルハシ約 62.5 秒）。
+- **クラフト用工具**: `recipe.ToolCraftingRecipe`（シリアライザ `terraformoss:crafting_shapeless_tool`、レシピタイプはバニラのクラフト、JSON はバニラの不定形レシピと同じ形）。`getRemainingItems` で `#terraformoss:crafting_tools` のアイテムをコピーし耐久値 +1 して返す（尽きたら空 = 破損）。スタック全体のコピーなのでエンチャント・名前・その他のデータコンポーネントを保持する。バニラの `ResultSlot#onTake` から実際にクラフトしたときだけ呼ばれる（シフトクリックでも 1 回ごと）。
+- `Item#getCraftingRemainingItem` を使わない理由: 道具を含むすべてのレシピ（バニラの道具修理レシピを含む）に適用され、修理で道具が複製されるため（苔ハンマーは修理不可だが、今後のクラフト用工具にも同じ理由が当てはまる）。
+- **苔ブロックの破壊**（ユーザー指示）: バニラの苔ブロックを苔ハンマーで壊すと苔玉 2〜3（`HammerItem.MOSS_BLOCK_MIN/MAX_DROPS`）。バニラのルートテーブルは上書きせず、Global Loot Modifier `terraformoss:replace_drops`（`loot.ReplaceDropsModifier`、条件: ブロック = 苔ブロック、道具 = 苔ハンマー、シルクタッチなし）でドロップを置き換える（`data/terraformoss/loot_modifiers/moss_block_with_hammer.json`、datagen `ModLootModifierProvider`）。苔鉱石の苔玉増加（4〜8）は自前のルートテーブルの `match_tool` 分岐。
+- **修理不可**（ユーザー指示）: 苔ハンマー（表示名。ID は `hammer`）は修理素材なし（`isValidRepairItem` = false）、`Properties#setNoRepair`（クラフトの修理レシピ・砥石での合成を無効化）、`HammerItem.AnvilRepairBlocker`（`AnvilUpdateEvent` で修理不可の道具どうしの金床合成を取り消す）、修繕は付与不可（`supportsEnchantment`）。名前の変更・修繕以外のエンチャントは可能。
+
+## 原始加工設備（Phase 7-A・B：乾燥棚・切断台）
+
+工業化以前の人力設備。GUI・MoE・マシン筐体・Ticker なし。将来のマシン筐体・食品・植物・建材の加工で共用する前提で、レシピはデータ駆動。
+
+### 構成
+
+| クラス | 役割 |
+|---|---|
+| `content.blockentity.ItemHolderBlockEntity` | アイテム 1 スタックを保持する共通 BlockEntity（乾燥棚・切断台で BlockEntityType を分けて共用）。保存・同期のみ。Ticker・Capability・進捗なし |
+| `content.block.DryingRackBlock` | 乾燥棚。BlockState `drying`（乾燥待ち）が true のときだけ Random Tick を受ける（`isRandomlyTicking`） |
+| `content.block.CuttingBoardBlock` | 切断台（`HorizontalDirectionalBlock` + `EntityBlock`、FACING あり）。工具での右クリックで切断 |
+| `content.block.ItemHolderInteraction` | 置く（1 個）・取る（スタック全体）の共通処理 |
+| `recipe.DryingRecipe` / `recipe.CuttingRecipe` | レシピタイプ `terraformoss:drying` / `terraformoss:cutting`（MapCodec / StreamCodec） |
+| `recipe.StationRecipes` | レシピ検索。**一致がちょうど 1 件のときだけ**加工する（複数一致は曖昧として何もしない） |
+| `client.renderer.HeldItemRenderer` | 保持アイテムを台の上に寝かせて描画する BlockEntityRenderer（クライアント専用、`TerraformossClient` で登録） |
+| `compat.jei.DryingRecipeCategory` / `CuttingRecipeCategory` / `RandomTickRecipeLines` | JEI カテゴリと、環境変質・乾燥で共通の表示行 |
+
+### 乾燥棚（`terraformoss:drying_rack`）
+
+- 空の棚にアイテムを持って右クリック → 1 個置く。素手で右クリック → 取る（加工前でも可）。アイテムがある棚にアイテムを持って右クリック → 拒否（`SKIP_DEFAULT_BLOCK_INTERACTION`。手のアイテムは通常どおり使われる、たとえばブロックの設置）。破壊 → 棚（ルートテーブル）+ 保持アイテム（`onRemove`、1 回だけ）。
+- `drying` = 置いたアイテムに乾燥レシピがちょうど 1 件ある。置く・取るたびに更新。false の棚は Random Tick を受けない（空・乾燥済み・レシピなしの棚は何も計算しない）。
+- Random Tick（`DryingRackBlock#dry`）: `drying` とアイテムを確認 → レシピ取得（なくなっていれば `drying` を false にして終了）→ `EnvironmentalTransformation.evaluate`（確率 → `EnvironmentSampler` → 完全性 → `EnvironmentCondition`。Phase 6 と同じ 1 か所の判定）→ 成立時のみアイテムを結果に置き換え、`drying` を false。必要温度の下限が常温以上のレシピなら、アイテムが燃え尽きる音（`entity.generic.burn`、バニラと同じ音量 0.4）を鳴らす（ユーザー指示）。乾燥後は取って置き直すまで再加工しない。強制ロードなし、経過時間・進捗の保存なし。
+- 平均乾燥時間の目安は環境変質と同じ式（`RandomTickChance`）。
+
+### 切断台（`terraformoss:cutting_board`）
+
+- 空の台にアイテムを持って右クリック → 1 個置く（工具も「アイテム」として置ける）。素手 → 取る（結果のスタック全体）。
+- 1 個の素材が置かれていて、手に持ったアイテムと素材の両方に一致する切断レシピがちょうど 1 件あれば切断: 台の上を結果のスタックに置き換え、工具に `tool_damage`（バニラの `hurtAndBreak`：耐久力エンチャント・破損・クリエイティブの扱いはバニラどおり）、音（羊毛を刈る音）とアイテムのパーティクル。一致しなければ何もしない（耐久値も消費しない）。結果のスタック（2 個以上）は取るまで再切断しない。
+- 工具は `Ingredient`（アイテムまたはアイテムタグ）。ハサミ・ハンマーなど他の工具のレシピもデータだけで追加できる。
+
+### レシピ JSON
+
+```json
+{ "type": "terraformoss:drying", "ingredient": { "item": "terraformoss:moss_fiber" },
+  "result": { "id": "terraformoss:dried_moss_fiber", "count": 1 },
+  "environment": { "min_temperature": "hot", "max_humidity": "dry" }, "chance": 1.0 }
+
+{ "type": "terraformoss:cutting", "ingredient": { "item": "terraformoss:moss_ball" },
+  "tool": { "tag": "terraformoss:knives" }, "result": { "id": "terraformoss:moss_fiber", "count": 2 },
+  "tool_damage": 1 }
+```
+
+検証: 乾燥 = 空の素材・不正な結果・環境条件の欠落 / 境界なし / 不明 ID / min > max・確率 0 以下 / 1 超 / 欠落を拒否（`RecipeCodecs.RESTRICTED_ENVIRONMENT` / `CHANCE` を環境変質と共用）。切断 = 空の素材・空 / 欠落の工具・不正な結果・`tool_damage` < 0 を拒否（`tool_damage` は省略時 1）。
+
+### 同期・描画
+
+- 保持アイテムはアイテムが変わったときだけ `sendBlockUpdated` → `ClientboundBlockEntityDataPacket`、チャンクの初期同期は `getUpdateTag`。毎 tick の通信なし。アイテムがない更新タグはクライアント側でも空にする。
+- `HeldItemRenderer`: 乾燥棚は棚板（高さ 9/16）、切断台は板の上（2/16）に半分の大きさで寝かせて描画。切断台は FACING に合わせて回転。空なら何も描かない。
+- モデル: 乾燥棚 = 支柱 2 本・棚板（糸を張った面）・上の横木、切断台 = 14 × 2 × 12 の板（`horizontalBlock`）。フルブロックではない（`noOcclusion`、形状は `VoxelShape`）。
+
+### 自動化（今回は未実装、将来を妨げない形）
+
+ホッパー搬入出・Capability の公開・ディスペンサー・クランク・MoE による加工・並列加工はなし。保持は `ItemHolderBlockEntity` の 1 スタックに閉じているため、将来は同じ BlockEntity に `IItemHandler` を追加すれば自動化できる。
 
 ## 独自加工レシピと JEI の連携方式
 
@@ -365,6 +483,9 @@
 | `@JeiPlugin` / `IModPlugin` | `compat.jei.TerraformossJeiPlugin`（`MACHINES` に装置ごとの種別・アイテム・メニュー・操作説明を列挙） |
 | `IRecipeCategory` | `compat.jei.ProcessingRecipeCategory`（全種別共通。入力×個数 → 出力×個数、「必要MoE：n μMoE」、操作説明（粉砕のみ）） |
 | カテゴリ / レシピ / Catalyst | プレス加工・粉砕加工・成形加工。Catalyst = 各装置 |
+| 乾燥・切断（Phase 7） | `compat.jei.DryingRecipeCategory` / `CuttingRecipeCategory`。クライアントの `RecipeManager` から全レシピ。Catalyst = 乾燥棚 / 切断台。切断の工具は CATALYST 役のスロット（消費しない） |
+| 環境変質（Phase 6） | `compat.jei.EnvironmentalRecipeCategory`。レシピは `EnvironmentalRecipes.effective`（ゲーム内と同じ索引、重複入力は除外）。専用の装置がないため Catalyst なし。腐葉土・ハンマーに Information |
+| クラフト用工具 | `ToolCraftingRecipe` はバニラのクラフトレシピ（`CraftingRecipe`）なので、JEI の通常のクラフト画面にそのまま表示される |
 | GUI の矢印クリック | 共通の `ProcessingScreen` に GUI ハンドラを 1 つ登録し、画面のメニュー種別から `MACHINES` でカテゴリを選ぶ |
 
 JEI 19.76 の推奨 API（`AbstractRecipeCategory`、`addInputSlot` / `addOutputSlot`、`createRecipeExtras` のウィジェット）を使う。削除予定 API（`addRecipeArrow()`、`addAnimatedRecipeArrow(int)` など）は使わない。**JEI 対応は新規加工レシピの必須要件。**

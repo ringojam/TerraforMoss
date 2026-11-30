@@ -81,6 +81,45 @@ public final class TranslationKeys {
     public static final String KEY_CATEGORY = "key.categories." + Terraformoss.MOD_ID;
     public static final String KEY_TOGGLE_ENVIRONMENT_HUD = "key." + Terraformoss.MOD_ID + ".toggle_environment_hud";
 
+    // ---- Environmental transformation, hammer, leaf mold (Phase 6) ----------------------------------
+    /** JEI category title "Environmental Transformation". */
+    public static final String JEI_ENVIRONMENTAL_TRANSFORMATION = JEI + "environmental_transformation";
+    /** "Natural transformation (random tick)". */
+    public static final String JEI_ENVIRONMENTAL_RANDOM_TICK = JEI + "environmental_transformation.random_tick";
+    /** "Chance: %s%%" (percentage without the sign). */
+    public static final String JEI_ENVIRONMENTAL_CHANCE = JEI + "environmental_transformation.chance";
+    /** "Average time: about %s s" (whole seconds). */
+    public static final String JEI_ENVIRONMENTAL_AVERAGE = JEI + "environmental_transformation.average";
+    /** Tooltip of the average time: "%s" = random tick speed; theoretical value, not guaranteed. */
+    public static final String JEI_ENVIRONMENTAL_AVERAGE_NOTE = JEI + "environmental_transformation.average_note";
+    /** JEI information pages. */
+    public static final String JEI_INFO_LEAF_MOLD_DROPS = JEI + "info.leaf_mold.drops";
+    public static final String JEI_INFO_LEAF_MOLD_SILK_TOUCH = JEI + "info.leaf_mold.silk_touch";
+    public static final String JEI_INFO_HAMMER_MINING = JEI + "info.hammer.mining";
+    /** "%s" = obsidian block name. */
+    public static final String JEI_INFO_HAMMER_OBSIDIAN = JEI + "info.hammer.obsidian";
+    public static final String JEI_INFO_HAMMER_CRAFTING = JEI + "info.hammer.crafting";
+    /** "%s" = durability used per craft. */
+    public static final String JEI_INFO_HAMMER_DURABILITY = JEI + "info.hammer.durability";
+    public static final String JEI_INFO_HAMMER_NO_REPAIR = JEI + "info.hammer.no_repair";
+    /** "%s" = moss ore name, "%s" / "%s" = min / max moss balls. */
+    public static final String JEI_INFO_HAMMER_MOSS_ORE = JEI + "info.hammer.moss_ore";
+    /** "%s" = moss block name, "%s" / "%s" = min / max moss balls. */
+    public static final String JEI_INFO_HAMMER_MOSS_BLOCK = JEI + "info.hammer.moss_block";
+
+    // ---- Primitive stations (Phase 7) ----------------------------------------------------------------
+    /** JEI category titles. */
+    public static final String JEI_DRYING = JEI + "drying";
+    public static final String JEI_CUTTING = JEI + "cutting";
+    /** "Dried on the drying rack (random tick)". */
+    public static final String JEI_DRYING_RANDOM_TICK = JEI + "drying.random_tick";
+    /** "Average drying time: about %s s". */
+    public static final String JEI_DRYING_AVERAGE = JEI + "drying.average";
+    /** "Tool: right-click the board holding it". */
+    public static final String JEI_CUTTING_TOOL = JEI + "cutting.tool";
+    /** "Tool durability used: %s". */
+    public static final String JEI_CUTTING_TOOL_DAMAGE = JEI + "cutting.tool_damage";
+
     /** Name of a temperature level, e.g. "environment.terraformoss.temperature.warm". */
     public static String temperatureLevel(String id) {
         return ENV + "temperature." + id;

@@ -15,6 +15,9 @@ import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import terraformoss.Terraformoss;
+import terraformoss.content.block.CuttingBoardBlock;
+import terraformoss.content.block.DryingRackBlock;
+import terraformoss.content.block.EnvironmentalTransformBlock;
 import terraformoss.content.block.GrinderBlock;
 import terraformoss.content.block.HandCrankBlock;
 import terraformoss.content.block.ProcessingBlock;
@@ -95,6 +98,43 @@ public final class ModBlocks {
                     .sound(SoundType.WOOD)
                     .noOcclusion()
                     .pushReaction(PushReaction.DESTROY)));
+
+    // ---- Environmental transformation (Phase 6) -------------------------------------------------------
+    // Inputs are EnvironmentalTransformBlock with random ticks; what they become is data
+    // (recipe/environmental_transformation/). Results are plain blocks without random ticks.
+    // Properties copy vanilla clay / dirt (provisional). Shovel (tags), drop by hand too.
+
+    /** 苔むした粘土 (mossy clay): becomes altered mossy clay when hot and humid. */
+    public static final DeferredBlock<EnvironmentalTransformBlock> MOSSY_CLAY = BLOCKS.register("mossy_clay",
+            () -> new EnvironmentalTransformBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CLAY).randomTicks()));
+    /** 変質した苔むした粘土 (altered mossy clay, provisional name): crushed with the hammer into mossy clay dust. */
+    public static final DeferredBlock<Block> ALTERED_MOSSY_CLAY = BLOCKS.registerSimpleBlock("altered_mossy_clay",
+            BlockBehaviour.Properties.ofFullCopy(Blocks.CLAY).mapColor(MapColor.COLOR_GREEN));
+    /** 付着した土 (moss-attached dirt): becomes leaf mold when cold and humid. */
+    public static final DeferredBlock<EnvironmentalTransformBlock> MOSS_ATTACHED_DIRT = BLOCKS.register(
+            "moss_attached_dirt",
+            () -> new EnvironmentalTransformBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).randomTicks()));
+    /** 腐葉土 (leaf mold): drops leaf mold dust; silk touch drops the block. */
+    public static final DeferredBlock<Block> LEAF_MOLD = BLOCKS.registerSimpleBlock("leaf_mold",
+            BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(MapColor.TERRACOTTA_BROWN));
+
+    /** Creative tab / iteration order. */
+    public static final List<DeferredBlock<? extends Block>> ENVIRONMENT_BLOCKS =
+            List.of(MOSSY_CLAY, ALTERED_MOSSY_CLAY, MOSS_ATTACHED_DIRT, LEAF_MOLD);
+
+    // ---- Primitive stations (Phase 7). Wooden, axe, drop by hand; properties provisional. ---------------
+
+    /** 乾燥棚 (drying rack): holds one item, dries it on random ticks (terraformoss:drying). */
+    public static final DeferredBlock<DryingRackBlock> DRYING_RACK = BLOCKS.register("drying_rack",
+            () -> new DryingRackBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F)
+                    .sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
+    /** 切断台 (cutting board): holds one item, cut with a tool by right-click (terraformoss:cutting). */
+    public static final DeferredBlock<CuttingBoardBlock> CUTTING_BOARD = BLOCKS.register("cutting_board",
+            () -> new CuttingBoardBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F)
+                    .sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
+
+    /** Creative tab / iteration order. */
+    public static final List<DeferredBlock<? extends Block>> STATIONS = List.of(DRYING_RACK, CUTTING_BOARD);
 
     private ModBlocks() {
     }

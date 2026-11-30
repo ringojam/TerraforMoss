@@ -1,0 +1,10 @@
+{
+  "type": "terraformoss:environmental_transformation",
+  "chance": 1.0,
+  "environment": {
+    "max_temperature": "cold",
+    "min_humidity": "humid"
+  },
+  "input": "terraformoss:moss_attached_dirt",
+  "result": "terraformoss:leaf_mold"
+}

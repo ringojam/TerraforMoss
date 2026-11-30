@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "terraformoss:leaf_mold_dust"
+    },
+    "E": {
+      "item": "terraformoss:moss_plate"
+    }
+  },
+  "pattern": [
+    "EEE",
+    "ECE",
+    "EEE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "terraformoss:large_moss_plate"
+  }
+}

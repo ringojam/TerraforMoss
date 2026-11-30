@@ -16,5 +16,7 @@ final class ModItemModelProvider extends ItemModelProvider {
     protected void registerModels() {
         ModItems.MOSS_BALLS.forEach(item -> basicItem(item.get()));
         ModItems.MATERIALS.forEach(item -> basicItem(item.get()));
+        handheldItem(ModItems.HAMMER.get());
+        handheldItem(ModItems.KNIFE.get());
     }
 }

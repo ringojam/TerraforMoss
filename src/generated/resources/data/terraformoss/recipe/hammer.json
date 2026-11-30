@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "M": {
+      "item": "terraformoss:large_moss_ball"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "MIM",
+    " S ",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "terraformoss:hammer"
+  }
+}

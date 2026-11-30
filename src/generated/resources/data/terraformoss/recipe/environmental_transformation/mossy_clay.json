@@ -1,0 +1,10 @@
+{
+  "type": "terraformoss:environmental_transformation",
+  "chance": 1.0,
+  "environment": {
+    "min_humidity": "humid",
+    "min_temperature": "hot"
+  },
+  "input": "terraformoss:mossy_clay",
+  "result": "terraformoss:altered_mossy_clay"
+}

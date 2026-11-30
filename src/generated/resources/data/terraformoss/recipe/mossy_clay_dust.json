@@ -1,0 +1,16 @@
+{
+  "type": "terraformoss:crafting_shapeless_tool",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "terraformoss:altered_mossy_clay"
+    },
+    {
+      "item": "terraformoss:hammer"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "terraformoss:mossy_clay_dust"
+  }
+}

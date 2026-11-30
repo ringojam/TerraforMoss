@@ -2,6 +2,8 @@
   "values": [
     "terraformoss:moss_press",
     "terraformoss:moss_forming_table",
-    "terraformoss:hand_crank"
+    "terraformoss:hand_crank",
+    "terraformoss:drying_rack",
+    "terraformoss:cutting_board"
   ]
 }

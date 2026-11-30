@@ -147,6 +147,45 @@ class EnvironmentCalculatorTest {
                 .source(EnvironmentCalculator.BLUE_ICE, 1).build().result().temperature());
     }
 
+    // ---- Phase 6 spec 14: the transformation environments can be built with existing sources ----------
+
+    private static final EnvironmentCondition HOT_HUMID = new EnvironmentCondition(java.util.Optional.of(TemperatureLevel.HOT),
+            java.util.Optional.empty(), java.util.Optional.of(HumidityLevel.HUMID), java.util.Optional.empty());
+    private static final EnvironmentCondition COLD_HUMID = new EnvironmentCondition(java.util.Optional.empty(),
+            java.util.Optional.of(TemperatureLevel.COLD), java.util.Optional.of(HumidityLevel.HUMID), java.util.Optional.empty());
+
+    @Test
+    void campfireAndWaterOnPlainsAreHotAndHumid() {
+        // plains (normal / normal): campfire +2 / -1, water 0 (cannot cool below normal) / +2 → hot / humid
+        EnvironmentBreakdown both = normal().source(EnvironmentCalculator.LIT_CAMPFIRE, 1)
+                .source(EnvironmentCalculator.WATER, 1).build();
+        assertEquals(new EnvironmentSnapshot(TemperatureLevel.HOT, HumidityLevel.HUMID), both.result());
+        assertTrue(HOT_HUMID.test(both.result()));
+        // without the lit campfire (or without the water) the condition fails
+        assertFalse(HOT_HUMID.test(normal().source(EnvironmentCalculator.WATER, 1).build().result()));
+        assertFalse(HOT_HUMID.test(normal().source(EnvironmentCalculator.LIT_CAMPFIRE, 1).build().result()));
+    }
+
+    @Test
+    void coldAndHumidWithoutCraftedBlocks() {
+        // snowy plains (temperature 0.0 → cold, downfall 0.5 → normal) next to water: cold / saturated
+        Builder snowyPlains = new Builder(EnvironmentCalculator.temperatureOf(0.0F), EnvironmentCalculator.humidityOf(0.5F));
+        EnvironmentSnapshot waterside = snowyPlains.source(EnvironmentCalculator.WATER, 1).build().result();
+        assertEquals(new EnvironmentSnapshot(TemperatureLevel.COLD, HumidityLevel.SATURATED), waterside);
+        assertTrue(COLD_HUMID.test(waterside));
+        // any biome base of normal: packed ice (-2, down to cold) + water (+2) also works
+        EnvironmentSnapshot built = normal().source(EnvironmentCalculator.PACKED_ICE, 1)
+                .source(EnvironmentCalculator.WATER, 1).build().result();
+        assertTrue(COLD_HUMID.test(built), "packed ice + water: " + built);
+        // taiga (cool, humid) is not cold enough on its own; packed ice brings it to cold
+        Builder taiga = new Builder(EnvironmentCalculator.temperatureOf(0.25F), EnvironmentCalculator.humidityOf(0.8F));
+        assertFalse(COLD_HUMID.test(new Builder(TemperatureLevel.COOL, HumidityLevel.HUMID).build().result()));
+        assertTrue(COLD_HUMID.test(taiga.source(EnvironmentCalculator.PACKED_ICE, 1).build().result()));
+        // plain ice only reaches cool: not enough
+        assertFalse(COLD_HUMID.test(normal().source(EnvironmentCalculator.ICE, 1).source(EnvironmentCalculator.WATER, 1)
+                .build().result()));
+    }
+
     @Test
     void incompleteIsReported() {
         assertTrue(normal().build().complete());

@@ -276,15 +276,15 @@ def nether_industrial_moss_ore_overlay():
 # ---- Phase 2: processing ------------------------------------------------------------------------------
 
 def moss_plate():
-    # Flat rectangular plate: green face, darker pressed edge, light diagonal sheen.
+    # Nearly square plate (12x12): green face, darker pressed edge at the bottom, light diagonal sheen.
     px = canvas()
     rnd = random.Random(500)
-    for y in range(4, 13):
-        for x in range(1, 15):
-            if y in (4, 12) and x in (1, 14):
+    for y in range(2, 14):
+        for x in range(2, 14):
+            if y in (2, 13) and x in (2, 13):
                 continue
-            c = (84, 128, 48) if y < 11 else (52, 86, 32)
-            if y < 11 and (x - y) in (-1, 0):
+            c = (84, 128, 48) if y < 12 else (52, 86, 32)
+            if y < 12 and (x - y) in (-1, 0):
                 c = (140, 186, 90)
             px[y][x] = rgba(scale(c, rnd.choice((0.92, 1.0, 1.06))))
     outline(px, rgba((30, 52, 20)))
@@ -592,6 +592,236 @@ def processing_gui():
     return px
 
 
+# ---- Phase 6: environmental transformation and the primitive route ------------------------------------
+
+CLAY = [(150, 156, 170), (160, 166, 180), (142, 148, 162), (168, 172, 186)]
+DIRT = [(134, 96, 67), (121, 85, 58), (150, 108, 74), (110, 77, 52)]
+LEAF_MOLD = [(62, 42, 26), (52, 35, 22), (72, 50, 30), (44, 30, 18)]
+
+
+def noise_base(palette, seed, dark=1.0):
+    rnd = random.Random(seed)
+    px = canvas()
+    for y in range(16):
+        for x in range(16):
+            px[y][x] = rgba(scale(rnd.choice(palette), dark))
+    return px
+
+
+def moss_patches(px, seed, count, radius, colors):
+    """Soft moss clumps on a block face (wraps around the edges so tiles join)."""
+    rnd = random.Random(seed)
+    for _ in range(count):
+        cx, cy = rnd.uniform(0, 16), rnd.uniform(0, 16)
+        r = rnd.uniform(radius * 0.6, radius)
+        for y in range(16):
+            for x in range(16):
+                dx = min(abs(x - cx), 16 - abs(x - cx))
+                dy = min(abs(y - cy), 16 - abs(y - cy))
+                if math.hypot(dx, dy) <= r and rnd.random() < 0.85:
+                    px[y][x] = rgba(rnd.choice(colors))
+
+
+def mossy_clay():
+    # Grey-blue clay with moss stuck to the surface.
+    px = noise_base(CLAY, 700)
+    moss_patches(px, 701, 6, 3.2, GREENS[1:4])
+    return px
+
+
+def altered_mossy_clay():
+    # The moss has soaked in: deeper green, hardened clay with dark cracks.
+    px = noise_base([lerp(c, (60, 100, 50), 0.6) for c in CLAY], 710, dark=0.85)
+    moss_patches(px, 711, 7, 3.5, [(40, 78, 34), (48, 90, 40), (34, 66, 30)])
+    rnd = random.Random(712)
+    for _ in range(3):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        for _ in range(6):
+            px[y % 16][x % 16] = rgba((30, 44, 28))
+            x += rnd.choice((-1, 0, 1))
+            y += 1
+    return px
+
+
+def moss_attached_dirt():
+    # Dirt with moss only partly attached (fewer, smaller patches than mossy clay).
+    px = noise_base(DIRT, 720)
+    moss_patches(px, 721, 4, 2.4, GREENS[1:4])
+    return px
+
+
+def leaf_mold():
+    # Dark brown soil with bits of decayed leaves and twigs.
+    px = noise_base(LEAF_MOLD, 730)
+    rnd = random.Random(731)
+    for _ in range(14):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        px[y][x] = rgba(rnd.choice([(110, 78, 40), (96, 84, 38), (130, 92, 50)]))
+    for _ in range(3):
+        x, y = rnd.randrange(15), rnd.randrange(16)
+        px[y][x] = px[y][x + 1] = rgba((90, 64, 36))
+    return px
+
+
+def powder(seed, colors, edge):
+    # Small pile of powder (same shape as moss dust).
+    px = canvas()
+    rnd = random.Random(seed)
+    for y in range(7, 14):
+        half = (y - 6) * 0.9
+        for x in range(16):
+            if abs(x - 7.5) <= half and rnd.random() < 0.9:
+                px[y][x] = rgba(rnd.choice(colors))
+    for (x, y) in ((3, 5), (12, 4), (10, 6), (5, 3)):
+        px[y][x] = rgba(colors[0])
+    outline(px, rgba(edge))
+    return px
+
+
+def mossy_clay_dust():
+    return powder(740, [(132, 150, 128), (118, 138, 112), (146, 160, 140), (104, 126, 100)], (56, 70, 54))
+
+
+def leaf_mold_dust():
+    return powder(750, [(82, 58, 34), (70, 48, 28), (94, 68, 40), (60, 40, 24)], (30, 20, 12))
+
+
+def large_moss_plate():
+    # Bigger and thicker than the moss plate: square 14x14 with a 3 px pressed edge.
+    px = canvas()
+    rnd = random.Random(760)
+    for y in range(1, 15):
+        for x in range(1, 15):
+            if y in (1, 14) and x in (1, 14):
+                continue
+            c = (84, 128, 48) if y < 12 else (52, 86, 32) if y < 14 else (40, 68, 26)
+            if y < 12 and (x - y) in (-1, 0, 6, 7):
+                c = (140, 186, 90)
+            px[y][x] = rgba(scale(c, rnd.choice((0.92, 1.0, 1.06))))
+    for x in range(3, 13, 3):
+        px[6][x] = px[7][x] = rgba((60, 96, 36))
+    outline(px, rgba((30, 52, 20)))
+    return px
+
+
+def hammer():
+    # Moss hammer: wooden handle from the bottom left, a head of two packed moss lumps bound by an iron band.
+    px = canvas()
+    rnd = random.Random(770)
+    for x in range(1, 11):
+        y = 15 - x
+        px[y][x] = rgba(rnd.choice(WOOD))
+        px[y][x - 1] = rgba(WOOD_DARK)
+    cx, cy = 10.5, 5.5
+    for y in range(16):
+        for x in range(16):
+            along = ((x - cx) + (y - cy)) / math.sqrt(2)    # head axis, across the handle
+            across = ((x - cx) - (y - cy)) / math.sqrt(2)   # handle direction
+            if abs(along) <= 5.0 and abs(across) <= 2.2:
+                light = 1.12 if across < 0 else 0.86
+                if abs(along) <= 1.6:   # iron band in the middle of the head
+                    px[y][x] = rgba(scale((178, 178, 178), light))
+                else:                   # large moss balls on both ends
+                    px[y][x] = rgba(scale(rnd.choice(GREENS[1:4]), light))
+    outline(px, rgba((26, 44, 18)))
+    return px
+
+
+# ---- Phase 7: primitive stations ---------------------------------------------------------------------------
+
+DRY_WOOD = [(176, 150, 108), (186, 160, 116), (166, 140, 100), (194, 168, 124)]
+
+
+def drying_rack():
+    # Posts / bars: vertical grain wood.
+    return wood_base(800, dark=0.9, horizontal=False)
+
+
+def drying_rack_shelf():
+    # Shelf: woven string over a light frame (grid pattern).
+    px = wood_base(801, dark=1.05)
+    for y in range(16):
+        for x in range(16):
+            if x % 4 == 1 or y % 4 == 1:
+                px[y][x] = rgba((222, 214, 196))
+    frame(px, WOOD_DARK)
+    return px
+
+
+def cutting_board_top():
+    # Light dried wood with a few knife marks.
+    rnd = random.Random(810)
+    px = canvas()
+    for y in range(16):
+        for x in range(16):
+            px[y][x] = rgba(rnd.choice(DRY_WOOD) if y % 5 else scale(DRY_WOOD[2], 0.9))
+    for (x0, y0, length) in ((3, 4, 5), (8, 9, 4), (5, 12, 6)):
+        for i in range(length):
+            px[y0 - i // 2][x0 + i] = rgba((128, 104, 72))
+    return px
+
+
+def cutting_board_side():
+    px = canvas()
+    for y in range(16):
+        for x in range(16):
+            px[y][x] = rgba(scale(DRY_WOOD[x % 4], 0.82))
+    return px
+
+
+def knife():
+    # Flint blade (top right) on a short stick handle (bottom left).
+    px = canvas()
+    rnd = random.Random(820)
+    for i in range(2, 8):
+        px[15 - i][i] = rgba(rnd.choice(WOOD))
+        px[15 - i][i - 1] = rgba(WOOD_DARK)
+    for i in range(7, 14):
+        for w in range(0, 2 if i < 12 else 1):
+            px[15 - i - w][i] = rgba(scale((92, 92, 100), 1.25 if w == 0 else 0.9))
+    outline(px, rgba((30, 30, 34)))
+    return px
+
+
+def moss_fiber():
+    # A loose bundle of thin green strands.
+    px = canvas()
+    rnd = random.Random(830)
+    for k in range(6):
+        x = 3 + k * 2
+        for y in range(3, 14):
+            xx = x + (1 if (y + k) % 5 == 0 else 0) - (1 if y > 10 and k % 2 else 0)
+            if 0 <= xx < 16:
+                px[y][xx] = rgba(rnd.choice(GREENS[1:]))
+    for x in range(4, 13):
+        px[8][x] = rgba((150, 120, 70))   # tie
+    outline(px, rgba((30, 52, 20)))
+    return px
+
+
+def dried_moss_fiber():
+    # Same bundle, dried to a yellow-brown.
+    px = moss_fiber()
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = px[y][x]
+            if a and (r, g, b) not in ((30, 52, 20), (150, 120, 70)):
+                px[y][x] = rgba(lerp((r, g, b), (176, 152, 82), 0.65))
+    return px
+
+
+def dried_planks():
+    # A small stack of light, dried boards.
+    px = canvas()
+    rnd = random.Random(840)
+    for board, y0 in enumerate((4, 8, 12)):
+        for y in range(y0, y0 + 3):
+            for x in range(2 + board, 14 - board):
+                px[y][x] = rgba(scale(rnd.choice(DRY_WOOD), 1.0 if y < y0 + 2 else 0.8))
+    outline(px, rgba((96, 76, 50)))
+    return px
+
+
 def main():
     items = {
         'moss_ball': moss_ball,
@@ -628,6 +858,30 @@ def main():
         'moss_forming_table_bottom': moss_forming_table_bottom,
         'hand_crank_wood': hand_crank_wood,
         'hand_crank_part': hand_crank_part,
+    })
+    items.update({
+        'mossy_clay_dust': mossy_clay_dust,
+        'leaf_mold_dust': leaf_mold_dust,
+        'large_moss_plate': large_moss_plate,
+        'hammer': hammer,
+    })
+    blocks.update({
+        'mossy_clay': mossy_clay,
+        'altered_mossy_clay': altered_mossy_clay,
+        'moss_attached_dirt': moss_attached_dirt,
+        'leaf_mold': leaf_mold,
+    })
+    items.update({
+        'knife': knife,
+        'moss_fiber': moss_fiber,
+        'dried_moss_fiber': dried_moss_fiber,
+        'dried_planks': dried_planks,
+    })
+    blocks.update({
+        'drying_rack': drying_rack,
+        'drying_rack_shelf': drying_rack_shelf,
+        'cutting_board_top': cutting_board_top,
+        'cutting_board_side': cutting_board_side,
     })
     write_png(os.path.join(OUT, 'gui', 'processing.png'), processing_gui())
     for name, fn in items.items():
