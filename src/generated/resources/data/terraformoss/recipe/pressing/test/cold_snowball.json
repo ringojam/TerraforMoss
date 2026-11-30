@@ -1,0 +1,14 @@
+{
+  "type": "terraformoss:pressing",
+  "environment": {
+    "max_temperature": "cold"
+  },
+  "ingredient": {
+    "item": "minecraft:snowball"
+  },
+  "input_count": 1,
+  "required_moe": 8,
+  "result": {
+    "id": "minecraft:ice"
+  }
+}

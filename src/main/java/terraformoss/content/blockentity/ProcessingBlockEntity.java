@@ -26,8 +26,11 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import terraformoss.api.energy.MoeReceiver;
 import terraformoss.content.block.ProcessingBlock;
 import terraformoss.core.energy.MoeUnits;
+import terraformoss.core.environment.EnvironmentCalculator.EnvironmentBreakdown;
+import terraformoss.core.environment.EnvironmentSnapshot;
 import terraformoss.core.processing.ProcessingProgress;
 import terraformoss.core.processing.ProcessingState;
+import terraformoss.environment.EnvironmentCache;
 import terraformoss.menu.ProcessingMenu;
 import terraformoss.recipe.ProcessingKind;
 import terraformoss.recipe.ProcessingRecipe;
@@ -87,15 +90,22 @@ public class ProcessingBlockEntity extends BlockEntity implements MoeReceiver, M
     /** True while this class itself edits the inventory (completion), so it is not treated as a player change. */
     private boolean internalChange;
 
+    /** This machine's environment, reused for EnvironmentCache.TTL_TICKS. Not saved. */
+    private final EnvironmentCache environmentCache = new EnvironmentCache();
+
     // Values shown in an open GUI. Refreshed by the menu (server side, only while a GUI is open).
     private ProcessingState displayState = ProcessingState.NO_INPUT;
     private long displayRequiredMoe;
     private int displaySelectedIndex = -1;
+    private EnvironmentSnapshot displayEnvironment = EnvironmentSnapshot.NORMAL;
+    private boolean displayEnvironmentComplete;
+    private ProcessingMenu.ConditionStatus displayCondition = ProcessingMenu.ConditionStatus.NONE;
 
     private final ContainerData containerData = new ContainerData() {
         @Override
         public int get(int index) {
-            return ProcessingMenu.encode(index, progress.value(), displayRequiredMoe, displayState, displaySelectedIndex);
+            return ProcessingMenu.encode(index, progress.value(), displayRequiredMoe, displayState, displaySelectedIndex,
+                    displayEnvironment, displayEnvironmentComplete, displayCondition);
         }
 
         @Override
@@ -217,12 +227,36 @@ public class ProcessingBlockEntity extends BlockEntity implements MoeReceiver, M
         if (!canOutput(result)) {
             return 0; // keep progress; nothing is consumed
         }
+        if (!environmentAllows(recipe)) {
+            return 0; // paused: progress kept, nothing consumed, no MoE taken (so e.g. no crank hunger either)
+        }
         long accepted = progress.accept(microMoe, recipe.requiredMoe());
         if (progress.isComplete(recipe.requiredMoe())) {
             complete(recipe, result);
         }
         setChanged();
         return accepted;
+    }
+
+    // ---- Environment --------------------------------------------------------------------------------
+
+    /** This machine's environment (cached for EnvironmentCache.TTL_TICKS). Server side. */
+    public EnvironmentBreakdown environment() {
+        return environmentCache.get(level, worldPosition);
+    }
+
+    /** Forces the next request to sample again (tests / tooling). */
+    public void invalidateEnvironmentCache() {
+        environmentCache.invalidate();
+    }
+
+    /** Recipes without a condition never sample; with one, the environment must be complete and satisfy it. */
+    private boolean environmentAllows(ProcessingRecipe recipe) {
+        if (!recipe.environment().isRestricted()) {
+            return true;
+        }
+        EnvironmentBreakdown environment = environment();
+        return environment.complete() && recipe.environment().test(environment.result());
     }
 
     /** Bare-handed work from a player (GUI work button). Plays a short sound when MoE was accepted. Server side. */
@@ -289,6 +323,14 @@ public class ProcessingBlockEntity extends BlockEntity implements MoeReceiver, M
         List<RecipeHolder<ProcessingRecipe>> candidates = candidates();
         displaySelectedIndex = selected.map(candidates::indexOf).orElse(-1);
         displayRequiredMoe = selected.map(holder -> holder.value().requiredMoe()).orElse(0L);
+        // Current environment is shown for every recipe (cached, so an open GUI does not resample each tick).
+        EnvironmentBreakdown environment = level != null ? environment() : null;
+        displayEnvironment = environment != null ? environment.result() : EnvironmentSnapshot.NORMAL;
+        displayEnvironmentComplete = environment != null && environment.complete();
+        boolean restricted = selected.isPresent() && selected.get().value().environment().isRestricted();
+        boolean environmentOk = !restricted || environmentAllows(selected.get().value());
+        displayCondition = !restricted ? ProcessingMenu.ConditionStatus.NONE
+                : environmentOk ? ProcessingMenu.ConditionStatus.MET : ProcessingMenu.ConditionStatus.NOT_MET;
         if (input.isEmpty()) {
             displayState = ProcessingState.NO_INPUT;
         } else if (candidates.isEmpty()) {
@@ -300,6 +342,8 @@ public class ProcessingBlockEntity extends BlockEntity implements MoeReceiver, M
         } else if (level == null || !canOutput(selected.get().value().assemble(new SingleRecipeInput(input),
                 level.registryAccess()))) {
             displayState = ProcessingState.OUTPUT_FULL;
+        } else if (!environmentOk) {
+            displayState = ProcessingState.ENVIRONMENT_UNSATISFIED;
         } else {
             displayState = progress.value() > 0 ? ProcessingState.PROCESSING : ProcessingState.READY;
         }

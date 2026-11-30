@@ -15,10 +15,13 @@
 | `terraformoss.content.block` | `ProcessingBlock`（加工装置の共通ブロック）、`GrinderBlock`（Tier 1 粉砕機：ジャンプ駆動）、`HandCrankBlock`（直付け動力源） |
 | `terraformoss.content.blockentity` | `ProcessingBlockEntity`（全加工装置共通。装置ごとのサブクラスなし） |
 | `terraformoss.menu` | `ProcessingMenu`（加工装置共通のメニュー・同期） |
-| `terraformoss.client` | クライアント専用（`Dist.CLIENT`）: `TerraformossClient`（画面登録）、`screen.ProcessingScreen` |
+| `terraformoss.client` | クライアント専用（`Dist.CLIENT`）: `TerraformossClient`（画面・GUI レイヤー・キーバインド登録）、`screen.ProcessingScreen`、`hud.EnvironmentHud` / `hud.ClientEnvironmentState` |
 | `terraformoss.compat.jei` | JEI 連携。**JEI からのみロードされる** |
 | `terraformoss.datagen` | Data Generation Provider 群（`DataGenerators` が入口） |
-| `terraformoss.network` | 独自パケット: `SelectRecipePayload`（レシピ選択要求）、`ModNetwork`（登録とサーバー側検証） |
+| `terraformoss.network` | 独自パケット: `SelectRecipePayload`（レシピ選択要求、C2S）、`EnvironmentSyncPayload`（HUD 用環境値、S2C）、`ModNetwork`（登録とサーバー側検証） |
+| `terraformoss.core.environment` | 環境の純粋ロジック: `TemperatureLevel`、`HumidityLevel`、`EnvironmentSnapshot`、`EnvironmentCondition`、`EnvironmentCalculator` |
+| `terraformoss.environment` | 環境のワールド依存処理: `EnvironmentSampler`、`EnvironmentSources`、`EnvironmentCache`、`EnvironmentTexts`、`PlayerEnvironmentTracker` |
+| `terraformoss.command` | `EnvironmentCommand`（`/terraformoss environment`） |
 | `terraformoss.gametest` | GameTest |
 
 未作成: `content.item`（独自 Item クラスが必要になったら）。Phase 0 の `terraformoss.dev` は Phase 2 で削除。Phase 2 の `WorkReceiver` / `WorkRecipe` / `PressingRecipe` / `PressBlock` / `PressBlockEntity` / `PressingRecipeCategory` は Phase 3 で MoE 対応の共通クラスに置き換えて削除した。
@@ -174,6 +177,8 @@
 
 ### インベントリ・GUI・同期
 
+（Phase 5 で GUI に温度・湿度と必要環境を追加。下記「環境システム」参照）
+
 - インベントリは NeoForge `ItemStackHandler`（スロット 0 = 入力、1 = 出力）。メニューはサーバー側で BlockEntity の同じハンドラを直接参照（複数人で同じ状態を共有）。出力スロットは `isItemValid` で挿入不可。自動搬入・搬出と Item Capability の公開は未実装・未決定。
 - 同期はバニラのデータスロット（16 ビット）。`long` の進捗・必要 MoE は 16 ビット × 4 に分割（`ProcessingMenu#encode` / `decodeLong`）。表示状態はサーバーが計算し序数で送る。表示値の再計算は GUI が開いている間だけ。
 - 画面は全装置で `ProcessingScreen`。作業ボタン付きか、操作説明（粉砕機:「粉砕機の上でジャンプすると加工が進みます。」）付きかを `TerraformossClient` の登録で切り替える。GUI のレイアウト定数（スロット・矢印・インベントリ位置）は `ProcessingMenu` に集約。
@@ -225,6 +230,125 @@
 - 回転の表現（2026-11-30 ユーザー指示・案 A）: BlockState `angle`（0〜3 = 0°/90°/180°/270°）。MoE が受け入れられた操作のときだけ 1 段階進める（`Block.UPDATE_CLIENTS`、隣接更新なし）。腕と取っ手を軸のまわりに 90° ずつ回したモデル 4 種（`hand_crank`、`hand_crank_90/180/270`）× 向き 6 = 24 バリアント。BlockEntity・Tick・Renderer なし。角度はバニラが保存・同期する。
 - JEI: 製造レシピ（通常のクラフト）と Information ページ（供給量・直付け・空腹度）。
 
+## 環境システム（温度・湿度、Phase 5）
+
+> 2026-11-30 仕様変更（ユーザー指示）: ℃ / % の数値管理を廃止し、離散的な**段階**で管理する。以下は段階制の内容。
+
+### 段階
+
+| 温度 内部値 | ID | 名前 |
+|---:|---|---|
+| -3 | `freezing` | 極寒 / Freezing |
+| -2 | `cold` | 低温 / Cold |
+| -1 | `cool` | 冷涼 / Cool |
+| 0 | `normal` | 常温 / Normal |
+| 1 | `warm` | 温暖 / Warm |
+| 2 | `hot` | 高温 / Hot |
+| 3 | `scorching` | 極高温 / Scorching |
+
+| 湿度 内部値 | ID | 名前 |
+|---:|---|---|
+| -2 | `arid` | 極乾燥 / Arid |
+| -1 | `dry` | 乾燥 / Dry |
+| 0 | `normal` | 普通 / Normal |
+| 1 | `humid` | 多湿 / Humid |
+| 2 | `saturated` | 高湿 / Saturated |
+
+`core.environment.TemperatureLevel` / `HumidityLevel`（Enum）。比較・計算・同期には明示的な内部値 `value()` を使い、Enum の ordinal には依存しない。JSON と翻訳キーには `id()` を使う。
+
+### 構成
+
+| 層 | クラス | 役割 |
+|---|---|---|
+| 純粋ロジック（MC 非依存） | `core.environment.TemperatureLevel` / `HumidityLevel` | 段階（内部値・ID・範囲内への制限） |
+| 〃 | `core.environment.EnvironmentSnapshot` | 温度段階・湿度段階の組 |
+| 〃 | `core.environment.EnvironmentCondition` | 加工条件（最低・最高の温度段階、最低・最高の湿度段階。各省略可＝制限なし、境界を含む） |
+| 〃 | `core.environment.EnvironmentCalculator` | バイオーム → 段階の変換、補正量の定数、距離減衰、方向ごとの最大値の選択、範囲内への制限、`EnvironmentBreakdown`（内訳と完全性） |
+| ワールド依存 | `environment.EnvironmentSampler` | バイオーム / ディメンション、周辺ブロック・液体、雨を読んで計算に渡す（全利用者で共通） |
+| 〃 | `environment.EnvironmentSources` | 1 座標の環境源を判定（タグ + 液体タグ + 焚き火の点火状態） |
+| 〃 | `environment.EnvironmentCache` | 装置ごとの短期キャッシュ（BlockEntity のフィールド） |
+| 〃 | `environment.EnvironmentTexts` | 表示文字列（段階名・範囲）。GUI・JEI・コマンド・HUD で共通 |
+| 〃 | `environment.PlayerEnvironmentTracker` | HUD 用にプレイヤー位置の環境をクライアントへ送る |
+| コマンド | `command.EnvironmentCommand` | `/terraformoss environment [x y z]`（権限 2） |
+
+### 計算（すべて整数の段階）
+
+```
+基本段階（バイオーム / ディメンション）
+  + 温度上昇の最大値 + 温度低下の最大値
+  + 湿度上昇の最大値 + 湿度低下の最大値 + 雨
+  → 温度 -3〜3、湿度 -2〜2 に制限
+```
+
+- **基本段階（暫定）**: `Biome#getModifiedClimateSettings()`（Biome Modifier 適用後）の値を段階に変換。
+  - 温度: < -0.5 極寒、< 0.15 低温、< 0.5 冷涼、< 0.95 常温、< 1.5 温暖、< 2.5 高温、それ以上 極高温（例: 凍った山頂 -0.7 → 極寒、雪原 0.0 → 低温、タイガ 0.25 → 冷涼、平原 0.8 → 常温、ジャングル 0.95 → 温暖、砂漠・サバンナ 2.0 → 高温）
+  - 降水量: < 0.1 極乾燥、< 0.35 乾燥、< 0.65 普通、< 0.85 多湿、それ以上 高湿（例: 砂漠 0 → 極乾燥、平原 0.4 → 普通、森 0.8 → 多湿、ジャングル・湿地 0.9 → 高湿）
+  - ネザー: 高温・極乾燥、エンド: 冷涼・乾燥（`EnvironmentSampler` の定数）。その他のディメンションはバイオーム由来。
+- **環境源（暫定、距離 1 での段階と上限、`EnvironmentCalculator` の定数）**:
+
+  | 環境源 | 温度 | 温度の上限 / 下限 | 湿度 | 湿度の上限 / 下限 |
+  |---|---:|---|---:|---|
+  | 溶岩 | +3 | 極高温まで | -2 | 極乾燥まで |
+  | 火 | +2 | 高温まで | -1 | 乾燥まで |
+  | 点火中の焚き火 | +2 | 高温まで | -1 | 乾燥まで |
+  | 水 | -1 | 常温まで | +2 | 高湿まで |
+  | 氷 / 氷塊 / 青氷 | -1 / -2 / -3 | 冷涼 / 低温 / 極寒まで | 0 | – |
+- **補正の上限（2026-11-30 ユーザー指示）**: 各環境源の補正は、基本段階からその源の上限（上げる補正）/ 下限（下げる補正）までに制限する（例: 焚き火は高温まで、水は常温まで）。基本段階がすでに上限を超えていれば、その源の補正は 0（逆方向には働かない。例: 砂漠〔高温〕で焚き火 → 高温のまま、雪原〔低温〕で水 → 低温のまま）。順序は 距離減衰 → 上限 → 方向ごとの最大値。上限は基本段階に対して適用する（`EnvironmentCalculator#limit`）。
+- **距離による減衰**: 1 ブロック遠くなるごとに絶対値を 1 減らす（0 未満にはならない）。溶岩なら距離 1: +3、2: +2、3: +1。判定範囲はマンハッタン距離 3（中心除外、上下含む）。
+- **1 座標 = 1 効果**: 溶岩（液体）→ 火 → 点火中の焚き火 → 水（液体）→ 青氷 → 氷塊 → 氷 の順で最初に一致したもの。液体は `#minecraft:lava` / `#minecraft:water` の FluidState（水源・流水・水没ブロックを同じ扱い）。消火された焚き火は熱源ではない。
+- **重複の防止**: 温度上昇・温度低下・湿度上昇・湿度低下の 4 方向ごとに、減衰後の最大値 1 つだけを使う（隣接する溶岩 3 個でも +3）。
+- **天候**: 対象座標（またはその 1 つ上）が実際に雨にさらされている場合のみ湿度 +1。
+- **未ロード**: 読まずに飛ばし、結果を「不完全」とする。中心が未ロードなら基本値も取らない。高さ範囲外は空気扱い。強制ロードしない。
+
+### タグ（`ModTags.Blocks`、datagen）
+
+`terraformoss:heat_sources/low`（= `#minecraft:campfires`、点火中のみ）、`heat_sources/medium`（= `#minecraft:fire`）、`cold_sources/low`（氷）、`cold_sources/medium`（氷塊）、`cold_sources/high`（青氷）。液体はバニラの液体タグ。他 MOD のブロックはこれらのタグに追加すれば環境源になる。
+
+### 取得タイミングとキャッシュ
+
+- 必要なときだけ計算する（GUI 表示中の更新、MoE 供給時、コマンド、HUD）。加工装置に Ticker は追加していない。
+- 加工装置は `EnvironmentCache`（BlockEntity のフィールド、保存しない）で結果を **100 tick** 再利用する。周囲の変化は最大 100 tick 遅れて反映。グローバルな座標→値の Map は持たない。
+- コマンドと HUD はキャッシュを使わず毎回計算する（HUD は 10 tick に 1 回まで）。
+
+### 加工レシピの環境条件
+
+- `ProcessingRecipe` の任意項目 `environment`（`EnvironmentCondition`、既定値 `NONE`）。値は**段階 ID**。JSON に無ければ条件なし、`NONE` は書き出さない（既存レシピの JSON・ID・コストは変化なし）。
+
+```json
+"environment": { "min_temperature": "warm", "max_temperature": "hot", "max_humidity": "normal" }
+```
+
+- MapCodec（`RecipeCodecs.ENVIRONMENT`）: 不明な ID・数値（旧形式）・min > max を拒否。StreamCodec（`RecipeCodecs.ENVIRONMENT_STREAM_CODEC`）: 段階の内部値で送る。
+- **判定位置**: `ProcessingBlockEntity#acceptMoe` の「出力スロットの確認」の後、MoE を受け入れる前。条件を満たさない、または環境が不完全なら 0。→ 作業ボタン・ジャンプ・ハンドクランク・将来の水車・熱電生成機のすべてに共通（クランクは受け入れが 0 なので空腹度も使わない）。
+- 加工途中で条件を外れたら一時停止（進捗・原料を維持）、戻れば再開。素材変更・レシピ変更による進捗リセットは従来どおり。条件を満たさないレシピも候補に表示し、環境の変化でレシピを切り替えない。
+- 状態 `ProcessingState.ENVIRONMENT_UNSATISFIED`（末尾に追加）。優先順位は 原料なし → レシピなし → 未選択 → 素材不足 → 出力満杯 → 環境 → 加工可能 / 加工中。
+
+### GUI・同期
+
+- GUI（縦 236 px）: 上部に現在の温度・湿度の段階名（全レシピで表示）、進捗バーの下に選択中レシピの必要温度・必要湿度（例「必要温度：温暖～高温」「必要湿度：普通以下」。満たしていれば緑、満たしていなければ赤）。状態行に「環境条件を満たしていません」。環境が不完全なら「取得不能」。
+- 同期（`ProcessingMenu` のデータスロット 10〜12）: 温度段階の内部値、湿度段階の内部値、フラグ（完全性、条件の成否）。すべてサーバーが計算。クライアントは加工可否を判断しない。
+
+### JEI
+
+`ProcessingRecipeCategory` に「必要温度：温暖～高温」「必要湿度：普通以下」の行（指定された項目のみ。下限と上限が同じなら段階名だけ）。値はレシピデータから読む。粉砕の操作説明はその下。
+
+### 環境確認コマンド
+
+`/terraformoss environment`（実行者の位置）、`/terraformoss environment <x> <y> <z>`。権限レベル 2。バイオーム、基本温度・湿度（段階名。ネザー / エンドはディメンション由来と表示）、加熱・冷却・加湿・乾燥・天候の段階数（例「加熱：+3段階」）、最終的な段階名、不完全の警告。未ロード座標は「ロードされていません」だけ返す。キャッシュを使わない。
+
+### プレイヤー環境 HUD（Phase 5 追加仕様）
+
+- サーバー: `PlayerEnvironmentTracker` が `PlayerTickEvent.Post` で 10 tick ごとに `EnvironmentSampler.sample(level, player.blockPosition())` を計算し、前回送信値と違うときだけ `EnvironmentSyncPayload`（温度段階・湿度段階の内部値・有効性、S2C）を送る。ログイン・リスポーン・ディメンション移動時は必ず送る。送信済みの値はメモリのみで、ログアウト時に破棄。コマンドと同じ計算・同じ座標なので値は一致する。
+- クライアント: `client.hud.ClientEnvironmentState`（最新値をメモリに保持。クライアント専用クラスに依存しない）、`client.hud.EnvironmentHud`（GUI レイヤー `terraformoss:environment_hud`）。左上 (8, 8) から 12 px 間隔で「Terraformoss / 温度：常温 / 湿度：普通」をシャドウ付きで描画。不完全なら「温度・湿度：取得不能」。描画中に環境計算はしない。
+- 非表示条件: プレイヤー・ワールドがない、F1、F3、GUI を開いている、HUD 無効。切り替えはキー H（操作設定で変更可、初期は表示、保存しない）。ワールド参加時・切断時に古い値を破棄。
+
+### 将来の環境利用（設計の記録、未実装）
+
+- 最初の通常プレート 32 枚は環境利用で製造できるようにする（完成済みのマシン筐体を要求しない）。
+- 通常プレート 4 枚をプレス加工 → 大プレート 1 枚。大プレート 7〜8 枚でマシン筐体。
+- 苔の増殖・交配・食品加工も同じ環境システムを使う。
+- Tier 3 の熱電生成機は、溶岩・活性化溶岩と水・クーラントの組み合わせを直接判定する（周辺環境から出力を計算しない）。クーラントの消耗は後続。
+
 ## 独自加工レシピと JEI の連携方式
 
 ### 方針
@@ -269,7 +393,7 @@ JEI 19.76 の推奨 API（`AbstractRecipeCategory`、`addInputSlot` / `addOutput
 
 - **熱電生成機（Tier 3、未実装）**の出力（周期は未確定）: 溶岩×水 4,096 μMoE / 活性化溶岩×水 8,192 μMoE / 溶岩×クーラント 8,192 μMoE / 活性化溶岩×クーラント 16,384 μMoE。活性化溶岩は消耗しない。クーラントは生成機側で使用時間を管理し、一定時間で隣接クーラントを水に変える方式を検討中。
 - **MoE**: Forge Energy との直接互換は想定しない。
-- **環境（温度・湿度）**: 判定ロジックは共通化し、各機械に重複実装しない。
+- **環境（温度・湿度）**: Phase 5 で実装済み（上記「環境システム」）。機械は `EnvironmentCache` / `EnvironmentSampler` を使い、判定ロジックを各機械に重複実装しない。
 - **輸送**: 隣接ブロック間の直接転送が基本。大量のアイテムエンティティを生成する方式は採らない。Tier 2〜3 には独自輸送を入れない。
 - **互換**: アイテム・液体は NeoForge 標準 Capability を使う。共通素材には `c:` 共通タグを使う。
 - **品質**: クライアント専用クラスを共通コードから参照しない。毎 tick の無駄な処理をしない。Mixin / Access Transformer は必要な場合のみ。MC 依存処理と純粋計算は必要に応じて分離（`core/`、JUnit で単体テスト）。

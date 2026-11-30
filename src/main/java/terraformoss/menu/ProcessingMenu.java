@@ -14,6 +14,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import terraformoss.content.blockentity.ProcessingBlockEntity;
+import terraformoss.core.environment.EnvironmentSnapshot;
 import terraformoss.core.processing.ProcessingState;
 import terraformoss.recipe.ProcessingKind;
 
@@ -25,12 +26,25 @@ import terraformoss.recipe.ProcessingKind;
  */
 public class ProcessingMenu extends AbstractContainerMenu {
     // Data slot layout: [0..3] progress (μMoE), [4..7] required μMoE, [8] state ordinal,
-    // [9] selected candidate index + 1 (0 = none; candidates are sorted by id identically on both sides)
+    // [9] selected candidate index + 1 (0 = none; candidates are sorted by id identically on both sides),
+    // [10] temperature level value (-3..3), [11] humidity level value (-2..2), [12] flags: bit 0 = complete,
+    // bits 1-2 = ConditionStatus ordinal. All environment values are computed on the server.
     private static final int PROGRESS_BASE = 0;
     private static final int REQUIRED_BASE = 4;
     private static final int STATE_INDEX = 8;
     private static final int SELECTED_INDEX = 9;
-    public static final int DATA_COUNT = 10;
+    private static final int TEMPERATURE_INDEX = 10;
+    private static final int HUMIDITY_INDEX = 11;
+    private static final int ENVIRONMENT_FLAGS_INDEX = 12;
+    public static final int DATA_COUNT = 13;
+
+    /** Environment condition of the selected recipe, as judged by the server. */
+    public enum ConditionStatus {
+        /** No recipe selected, or the recipe has no environment condition. */
+        NONE,
+        MET,
+        NOT_MET
+    }
 
     /** {@link #clickMenuButton} id of the work button (sent by vanilla's container button packet). */
     public static final int BUTTON_WORK = 0;
@@ -38,12 +52,12 @@ public class ProcessingMenu extends AbstractContainerMenu {
     // GUI layout (shared with the screen, the JEI click area and tools/textures/generate_textures.py)
     public static final int INPUT_X = 44;
     public static final int OUTPUT_X = 116;
-    public static final int SLOT_Y = 24;
+    public static final int SLOT_Y = 32;
     public static final int ARROW_X = 68;
-    public static final int ARROW_Y = 25;
+    public static final int ARROW_Y = 33;
     public static final int ARROW_WIDTH = 23;
     public static final int ARROW_HEIGHT = 13;
-    public static final int PLAYER_INVENTORY_Y = 124;
+    public static final int PLAYER_INVENTORY_Y = 154;
 
     private static final int MACHINE_SLOTS = 2;
     private static final int PLAYER_SLOTS = 36;
@@ -103,12 +117,21 @@ public class ProcessingMenu extends AbstractContainerMenu {
     }
 
     /** Server side encoding of the data slot {@code index}. */
-    public static int encode(int index, long progress, long requiredMoe, ProcessingState state, int selectedIndex) {
-        if (index == STATE_INDEX) {
-            return state.ordinal();
-        }
-        if (index == SELECTED_INDEX) {
-            return selectedIndex + 1;
+    public static int encode(int index, long progress, long requiredMoe, ProcessingState state, int selectedIndex,
+                             EnvironmentSnapshot environment, boolean environmentComplete, ConditionStatus condition) {
+        switch (index) {
+            case STATE_INDEX:
+                return state.ordinal();
+            case SELECTED_INDEX:
+                return selectedIndex + 1;
+            case TEMPERATURE_INDEX:
+                return environment.temperature().value();
+            case HUMIDITY_INDEX:
+                return environment.humidity().value();
+            case ENVIRONMENT_FLAGS_INDEX:
+                return (environmentComplete ? 1 : 0) | condition.ordinal() << 1;
+            default:
+                break;
         }
         long value = index < REQUIRED_BASE ? progress : requiredMoe;
         int part = index < REQUIRED_BASE ? index - PROGRESS_BASE : index - REQUIRED_BASE;
@@ -144,6 +167,21 @@ public class ProcessingMenu extends AbstractContainerMenu {
 
     public ProcessingKind getKind() {
         return kind;
+    }
+
+    /** Environment at the machine (server computed; cached up to EnvironmentCache.TTL_TICKS). */
+    public EnvironmentSnapshot getEnvironment() {
+        return EnvironmentSnapshot.of((short) data.get(TEMPERATURE_INDEX), (short) data.get(HUMIDITY_INDEX));
+    }
+
+    /** False when part of the sampled range was not loaded (values are then unreliable). */
+    public boolean isEnvironmentComplete() {
+        return (data.get(ENVIRONMENT_FLAGS_INDEX) & 1) != 0;
+    }
+
+    public ConditionStatus getConditionStatus() {
+        int ordinal = (data.get(ENVIRONMENT_FLAGS_INDEX) >> 1) & 3;
+        return ordinal < ConditionStatus.values().length ? ConditionStatus.values()[ordinal] : ConditionStatus.NONE;
     }
 
     /** Input slot content as seen by this side (synced to the client like any slot). */

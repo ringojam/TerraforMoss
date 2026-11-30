@@ -1,5 +1,6 @@
 package terraformoss.datagen;
 
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -13,6 +14,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import terraformoss.Terraformoss;
+import terraformoss.core.environment.EnvironmentCondition;
+import terraformoss.core.environment.HumidityLevel;
+import terraformoss.core.environment.TemperatureLevel;
 import terraformoss.recipe.ProcessingKind;
 import terraformoss.recipe.ProcessingRecipe;
 import terraformoss.registry.ModBlocks;
@@ -66,6 +70,30 @@ final class ModRecipeProvider extends RecipeProvider {
         test(output, "clay_ball_x1", 1, Items.BRICK, 1, 8);
         test(output, "clay_ball_x4", 4, Items.CLAY, 1, 32);
         test(output, "clay_ball_x8", 8, Items.TERRACOTTA, 2, 64);
+
+        // Phase 5: environment conditions as levels (one material each, so none competes with another recipe)
+        testEnvironment(output, "hot_kelp", Items.KELP, Items.DRIED_KELP,
+                condition(TemperatureLevel.HOT, null, null, null));          // hot or higher
+        testEnvironment(output, "cold_snowball", Items.SNOWBALL, Items.ICE,
+                condition(null, TemperatureLevel.COLD, null, null));         // cold or lower
+        testEnvironment(output, "dry_wet_sponge", Items.WET_SPONGE, Items.SPONGE,
+                condition(null, null, null, HumidityLevel.DRY));             // dry or drier
+        testEnvironment(output, "combined_rotten_flesh", Items.ROTTEN_FLESH, Items.LEATHER,
+                condition(TemperatureLevel.WARM, TemperatureLevel.HOT, null, HumidityLevel.NORMAL)); // warm..hot, ≤ normal
+    }
+
+    private static EnvironmentCondition condition(TemperatureLevel minTemperature, TemperatureLevel maxTemperature,
+                                                  HumidityLevel minHumidity, HumidityLevel maxHumidity) {
+        return new EnvironmentCondition(Optional.ofNullable(minTemperature), Optional.ofNullable(maxTemperature),
+                Optional.ofNullable(minHumidity), Optional.ofNullable(maxHumidity));
+    }
+
+    private static void testEnvironment(RecipeOutput output, String name, ItemLike input, ItemLike result,
+                                        EnvironmentCondition condition) {
+        output.accept(Terraformoss.id(ProcessingKind.PRESSING.getName() + "/" + TEST_RECIPE_DIR + name),
+                new ProcessingRecipe(ProcessingKind.PRESSING, Ingredient.of(input), 1, new ItemStack(result), 8,
+                        condition),
+                null);
     }
 
     private static void test(RecipeOutput output, String name, int inputCount, ItemLike result, int resultCount,

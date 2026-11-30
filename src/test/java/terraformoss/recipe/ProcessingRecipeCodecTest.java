@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
@@ -12,12 +14,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import terraformoss.core.environment.EnvironmentCondition;
+import terraformoss.core.environment.HumidityLevel;
+import terraformoss.core.environment.TemperatureLevel;
 import terraformoss.registry.ModItems;
 
 /** Recipe JSON format, validation, WU → μMoE migration and the generated recipe data (spec 6 / 7). */
@@ -99,5 +105,58 @@ class ProcessingRecipeCodecTest {
         assertEquals(result, BuiltInRegistries.ITEM.getKey(recipe.result().getItem()).toString());
         assertEquals(resultCount, recipe.result().getCount());
         assertEquals(requiredMoe, recipe.requiredMoe());
+    }
+
+    // ---- Environment condition (Phase 5, levels) ------------------------------------------------------
+
+    private static final String WITH_ENVIRONMENT = VALID.replace("\"required_moe\": 32}",
+            "\"required_moe\": 32, \"environment\": {\"min_temperature\": \"warm\", \"max_temperature\": \"hot\", "
+                    + "\"max_humidity\": \"normal\"}}");
+
+    @Test
+    void recipeWithoutEnvironmentHasNoCondition() {
+        ProcessingRecipe recipe = parse(ProcessingKind.PRESSING, VALID).getOrThrow();
+        assertSame(EnvironmentCondition.NONE, recipe.environment());
+        String json = new ProcessingRecipe.Serializer(ProcessingKind.PRESSING).codec().codec()
+                .encodeStart(JsonOps.INSTANCE, recipe).getOrThrow().toString();
+        assertTrue(!json.contains("environment"), "no condition → no environment field: " + json);
+    }
+
+    @Test
+    void environmentConditionRoundTrip() {
+        ProcessingRecipe recipe = parse(ProcessingKind.PRESSING, WITH_ENVIRONMENT).getOrThrow();
+        EnvironmentCondition expected = new EnvironmentCondition(Optional.of(TemperatureLevel.WARM),
+                Optional.of(TemperatureLevel.HOT), Optional.empty(), Optional.of(HumidityLevel.NORMAL));
+        assertEquals(expected, recipe.environment());
+        var codec = new ProcessingRecipe.Serializer(ProcessingKind.PRESSING).codec().codec();
+        var encoded = codec.encodeStart(JsonOps.INSTANCE, recipe).getOrThrow();
+        assertTrue(encoded.toString().contains("\"min_temperature\":\"warm\""), "level ids in JSON: " + encoded);
+        ProcessingRecipe again = codec.parse(JsonOps.INSTANCE, encoded).getOrThrow();
+        assertEquals(expected, again.environment());
+        assertEquals(recipe.requiredMoe(), again.requiredMoe());
+
+        ByteBuf buffer = Unpooled.buffer();
+        RecipeCodecs.ENVIRONMENT_STREAM_CODEC.encode(buffer, expected);
+        assertEquals(expected, RecipeCodecs.ENVIRONMENT_STREAM_CODEC.decode(buffer));
+        EnvironmentCondition extremes = new EnvironmentCondition(Optional.of(TemperatureLevel.FREEZING),
+                Optional.of(TemperatureLevel.SCORCHING), Optional.of(HumidityLevel.ARID), Optional.of(HumidityLevel.SATURATED));
+        RecipeCodecs.ENVIRONMENT_STREAM_CODEC.encode(buffer, extremes);
+        assertEquals(extremes, RecipeCodecs.ENVIRONMENT_STREAM_CODEC.decode(buffer));
+        RecipeCodecs.ENVIRONMENT_STREAM_CODEC.encode(buffer, EnvironmentCondition.NONE);
+        assertEquals(EnvironmentCondition.NONE, RecipeCodecs.ENVIRONMENT_STREAM_CODEC.decode(buffer));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "\"min_temperature\": \"warm\"|\"min_temperature\": \"scorching\"",  // min > max
+            "\"max_humidity\": \"normal\"|\"min_humidity\": \"humid\", \"max_humidity\": \"dry\"",
+            "\"max_humidity\": \"normal\"|\"max_humidity\": \"wet\"",           // unknown id
+            "\"min_temperature\": \"warm\"|\"min_temperature\": 30",              // old numeric format
+            "\"max_humidity\": \"normal\"|\"max_humidity\": \"NORMAL\"",        // ids are lower case
+    })
+    void rejectsInvalidEnvironment(String replacement) {
+        String[] parts = replacement.split("\\|");
+        String json = WITH_ENVIRONMENT.replace(parts[0], parts[1]);
+        assertTrue(parse(ProcessingKind.PRESSING, json).isError(), () -> "should be rejected: " + json);
     }
 }

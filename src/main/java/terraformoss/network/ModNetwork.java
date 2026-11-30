@@ -6,6 +6,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import terraformoss.Terraformoss;
+import terraformoss.client.hud.ClientEnvironmentState;
 import terraformoss.content.blockentity.ProcessingBlockEntity;
 import terraformoss.menu.ProcessingMenu;
 
@@ -21,7 +22,10 @@ public final class ModNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar(PROTOCOL_VERSION)
                 .playToServer(SelectRecipePayload.TYPE, SelectRecipePayload.STREAM_CODEC,
-                        (payload, context) -> handleSelectRecipe(context.player(), payload));
+                        (payload, context) -> handleSelectRecipe(context.player(), payload))
+                // Handled on the client only; ClientEnvironmentState has no client-only dependencies.
+                .playToClient(EnvironmentSyncPayload.TYPE, EnvironmentSyncPayload.STREAM_CODEC,
+                        (payload, context) -> ClientEnvironmentState.update(payload));
     }
 
     /**

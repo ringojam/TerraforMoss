@@ -1,0 +1,16 @@
+{
+  "type": "terraformoss:pressing",
+  "environment": {
+    "max_humidity": "normal",
+    "max_temperature": "hot",
+    "min_temperature": "warm"
+  },
+  "ingredient": {
+    "item": "minecraft:rotten_flesh"
+  },
+  "input_count": 1,
+  "required_moe": 8,
+  "result": {
+    "id": "minecraft:leather"
+  }
+}

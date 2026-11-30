@@ -15,6 +15,19 @@ public final class ModTags {
         /** 苔石 of every fold (1重 = vanilla moss block, 2重, ...). */
         public static final TagKey<Block> MOSS_STONES = BlockTags.create(Terraformoss.id("moss_stones"));
 
+        // Environment sources (blocks). Fluids use the vanilla fluid tags #minecraft:water / #minecraft:lava.
+        // Effects are defined in core.environment.EnvironmentCalculator; matching in environment.EnvironmentSources.
+        /** Lit campfires (temperature +2 / humidity -1 steps). Only counted while the block state is lit. */
+        public static final TagKey<Block> HEAT_SOURCES_LOW = BlockTags.create(Terraformoss.id("heat_sources/low"));
+        /** Fire (+2 / -1 steps). */
+        public static final TagKey<Block> HEAT_SOURCES_MEDIUM = BlockTags.create(Terraformoss.id("heat_sources/medium"));
+        /** Ice (temperature -1 step). */
+        public static final TagKey<Block> COLD_SOURCES_LOW = BlockTags.create(Terraformoss.id("cold_sources/low"));
+        /** Packed ice (-2 steps). */
+        public static final TagKey<Block> COLD_SOURCES_MEDIUM = BlockTags.create(Terraformoss.id("cold_sources/medium"));
+        /** Blue ice (-3 steps). */
+        public static final TagKey<Block> COLD_SOURCES_HIGH = BlockTags.create(Terraformoss.id("cold_sources/high"));
+
         private Blocks() {
         }
     }

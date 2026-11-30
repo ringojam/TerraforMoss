@@ -30,6 +30,8 @@ MOD ID `terraformoss`、ベースパッケージ `terraformoss`、文字コー�
 - 加工装置を追加するときは `docs/architecture.md`「次の加工装置を追加する手順」に従い、`ProcessingBlockEntity` / `ProcessingBlock` / `ProcessingMenu` / `ProcessingScreen` / `ProcessingRecipe` を再利用する（装置ごとのコピー実装をしない）。
 - エネルギーは MoE（`long` の μMoE、浮動小数点禁止）。表示は `MoeUnits` を使う。
 - 動力源は加工装置に直付けし、`MoeReceiver.attachedTo` で受け取り先を取得して `acceptMoe` を呼ぶ（Tier 3 まで蓄積・輸送なし）。
+- 温度・湿度は段階（`TemperatureLevel` 7 段階 / `HumidityLevel` 5 段階、比較は内部値 `value()`、JSON は ID。℃ / % は使わない）。`EnvironmentSampler`（装置は `EnvironmentCache` 経由）で取得する。環境の計算を各機械・HUD に重複実装しない。未ロードのチャンクを読まない（強制ロード禁止）。補正値は `EnvironmentCalculator` の定数、環境源はタグ（`ModTags`）で管理する。
+- 加工の環境条件はレシピの `environment` で定義し、判定は `ProcessingBlockEntity#acceptMoe` の 1 か所で行う。
 - `network/` は独自パケット（現在はレシピ選択のみ）。クライアントからの要求は必ずサーバー側で検証する。`content/item/` は必要になった時点で作る。将来用の空クラス・未使用インターフェースを作らない。
 - 検証用レシピは `recipe/<kind>/test/` に置き、配布 jar から除外する（正式コンテンツと混ぜない）。
 

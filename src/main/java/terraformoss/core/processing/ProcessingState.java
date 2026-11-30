@@ -15,7 +15,9 @@ public enum ProcessingState {
     /** MoE has been applied to the selected recipe. */
     PROCESSING,
     /** The result does not fit into the output slot. */
-    OUTPUT_FULL;
+    OUTPUT_FULL,
+    /** The selected recipe's environment condition is not met (or the environment is not fully loaded). Paused. */
+    ENVIRONMENT_UNSATISFIED;
 
     private static final ProcessingState[] VALUES = values();
 

@@ -27,6 +27,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -39,6 +40,11 @@ import terraformoss.api.energy.MoeReceiver;
 import terraformoss.content.block.GrinderBlock;
 import terraformoss.content.block.HandCrankBlock;
 import terraformoss.content.blockentity.ProcessingBlockEntity;
+import terraformoss.core.environment.EnvironmentCalculator.EnvironmentBreakdown;
+import terraformoss.core.environment.EnvironmentSnapshot;
+import terraformoss.core.environment.TemperatureLevel;
+import terraformoss.environment.EnvironmentCache;
+import terraformoss.environment.EnvironmentSampler;
 import terraformoss.menu.ProcessingMenu;
 import terraformoss.network.ModNetwork;
 import terraformoss.network.SelectRecipePayload;
@@ -526,6 +532,146 @@ public final class TerraformossGameTests {
             helper.assertTrue(turn(helper, player) == 32 && output(press).getCount() == 2
                     && CLAY_X4.equals(press.getSelectedRecipeId()), "after the cooldown the crank turns again");
             helper.assertTrue(crankAngle(helper) == 2, "two successful turns: handle at 180°");
+            helper.succeed();
+        });
+    }
+
+    // ---- Environment (Phase 5). Structure "empty7" (7x7x7 air), centre C; GameTest world = flat plains ----
+
+    private static final String EMPTY7 = "empty7";
+    private static final BlockPos C = new BlockPos(3, 3, 3);
+    /** Verification recipe: warm..hot and humidity <= normal (rotten flesh → leather, 8 μMoE). */
+    private static final ResourceLocation COMBINED = Terraformoss.id("pressing/test/combined_rotten_flesh");
+    private static final BlockState LIT_CAMPFIRE = Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true);
+    private static final BlockState UNLIT_CAMPFIRE = Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false);
+
+    private static EnvironmentBreakdown sample(GameTestHelper helper) {
+        return EnvironmentSampler.sample(helper.getLevel(), helper.absolutePos(C));
+    }
+
+    /** Places {@code state} at {@code offset} from C, samples C, removes it again. */
+    private static EnvironmentSnapshot withBlock(GameTestHelper helper, BlockPos offset, BlockState state) {
+        BlockPos pos = C.offset(offset);
+        helper.setBlock(pos, state);
+        EnvironmentSnapshot result = sample(helper).result();
+        helper.setBlock(pos, Blocks.AIR);
+        return result;
+    }
+
+    /** T01 / T02 / T03 / T04 and attenuation: single sources change the levels as specified. */
+    @GameTest(template = EMPTY7)
+    public static void environmentSourcesChangeTemperatureAndHumidity(GameTestHelper helper) {
+        EnvironmentBreakdown base = sample(helper);
+        helper.assertTrue(base.complete() && base.result().equals(EnvironmentSnapshot.NORMAL),
+                "flat plains: normal / normal, got " + base);
+
+        BlockState lava = Blocks.LAVA.defaultBlockState();
+        helper.assertTrue(withBlock(helper, new BlockPos(1, 0, 0), lava).equals(EnvironmentSnapshot.of(3, -2)),
+                "T01 lava at distance 1: +3 / -2 (scorching / arid)");
+        helper.assertTrue(withBlock(helper, new BlockPos(0, 2, 0), lava).equals(EnvironmentSnapshot.of(2, -1)),
+                "lava at distance 2 (above): +2 / -1");
+        helper.assertTrue(withBlock(helper, new BlockPos(1, -1, 1), lava).equals(EnvironmentSnapshot.of(1, 0)),
+                "lava at distance 3: +1 / 0 (-2 humidity faded out)");
+        helper.assertTrue(withBlock(helper, new BlockPos(2, 0, 2), lava).equals(base.result()),
+                "lava at distance 4: no effect");
+        helper.assertTrue(withBlock(helper, BlockPos.ZERO, lava).equals(base.result()), "the centre itself is excluded");
+
+        helper.assertTrue(withBlock(helper, new BlockPos(0, 0, 1), Blocks.ICE.defaultBlockState()).temperature()
+                == TemperatureLevel.COOL, "T02 ice: -1 (cool)");
+        helper.assertTrue(withBlock(helper, new BlockPos(0, 0, 1), Blocks.PACKED_ICE.defaultBlockState()).temperature()
+                == TemperatureLevel.COLD, "packed ice: -2 (cold)");
+        helper.assertTrue(withBlock(helper, new BlockPos(0, 0, 1), Blocks.BLUE_ICE.defaultBlockState()).temperature()
+                == TemperatureLevel.FREEZING, "blue ice: -3 (freezing)");
+        helper.assertTrue(withBlock(helper, new BlockPos(-1, 0, 0), Blocks.WATER.defaultBlockState())
+                .equals(EnvironmentSnapshot.of(0, 2)), "T03 water: +2 humidity (saturated); cools at most to normal");
+        helper.assertTrue(withBlock(helper, new BlockPos(0, 0, -1), LIT_CAMPFIRE).equals(EnvironmentSnapshot.of(2, -1)),
+                "lit campfire: +2 / -1 (hot / dry), at most hot");
+        // limit: with lava (scorching) nearby a campfire changes nothing, water does not cool below normal
+        helper.setBlock(C.offset(1, 0, 0), Blocks.LAVA);
+        helper.setBlock(C.offset(-1, 0, 0), Blocks.WATER);
+        helper.assertTrue(sample(helper).result().equals(EnvironmentSnapshot.of(3, 0)),
+                "lava (+3, -2) + water (cannot cool normal base, +2): scorching / normal, got " + sample(helper).result());
+        helper.setBlock(C.offset(1, 0, 0), Blocks.AIR);
+        helper.setBlock(C.offset(-1, 0, 0), Blocks.AIR);
+        helper.assertTrue(withBlock(helper, new BlockPos(0, 0, -1), UNLIT_CAMPFIRE).equals(base.result()),
+                "T04 extinguished campfire: no heat");
+        helper.setBlock(C.offset(0, -1, -1), Blocks.NETHERRACK); // fire needs support (not a source itself)
+        helper.assertTrue(withBlock(helper, new BlockPos(0, 0, -1), Blocks.FIRE.defaultBlockState()).temperature()
+                == TemperatureLevel.HOT, "fire: +2 (hot)");
+        helper.succeed();
+    }
+
+    /** T05: many sources of the same kind do not stack; heating and cooling combine. */
+    @GameTest(template = EMPTY7)
+    public static void environmentSourcesDoNotStack(GameTestHelper helper) {
+        for (BlockPos offset : new BlockPos[] {new BlockPos(1, 0, 0), new BlockPos(-1, 0, 0), new BlockPos(0, 0, 1)}) {
+            helper.setBlock(C.offset(offset), Blocks.LAVA.defaultBlockState());
+        }
+        helper.assertTrue(sample(helper).result().temperature() == TemperatureLevel.SCORCHING
+                && sample(helper).heating() == 3, "three adjacent lava blocks: still +3");
+        helper.setBlock(C.offset(new BlockPos(0, 0, -1)), Blocks.BLUE_ICE);
+        EnvironmentBreakdown both = sample(helper);
+        helper.assertTrue(both.heating() == 3 && both.cooling() == -3 && both.result().temperature() == TemperatureLevel.NORMAL,
+                "strongest heating (+3) and strongest cooling (-3) combine to normal");
+        helper.succeed();
+    }
+
+    private static ProcessingBlockEntity environmentPress(GameTestHelper helper, BlockState heater) {
+        helper.setBlock(C.offset(1, 0, 0), heater);
+        helper.setBlock(C, ModBlocks.MOSS_PRESS.get());
+        ProcessingBlockEntity press = helper.getBlockEntity(C);
+        setInput(press, new ItemStack(Items.ROTTEN_FLESH, 4));
+        return press;
+    }
+
+    private static void setHeater(GameTestHelper helper, ProcessingBlockEntity press, BlockState heater) {
+        helper.setBlock(C.offset(1, 0, 0), heater);
+        press.invalidateEnvironmentCache(); // the cache itself is covered by environmentCacheDelaysChanges
+    }
+
+    /** T06-T09, T11: unmet → no MoE; met → runs; change mid-way → paused with progress kept; back → resumes. */
+    @GameTest(template = EMPTY7)
+    public static void environmentConditionPausesAndResumes(GameTestHelper helper) {
+        ProcessingBlockEntity press = environmentPress(helper, UNLIT_CAMPFIRE);
+        helper.assertTrue(COMBINED.equals(press.getSelectedRecipeId()), "single candidate selected automatically");
+        helper.assertTrue(press.acceptMoe(4) == 0 && press.getProgress() == 0, "T06 normal temperature: condition not met, no MoE");
+
+        setHeater(helper, press, LIT_CAMPFIRE);
+        helper.assertTrue(press.acceptMoe(4) == 4 && press.getProgress() == 4, "T07 lit campfire → hot / dry: accepted");
+
+        setHeater(helper, press, UNLIT_CAMPFIRE);
+        helper.assertTrue(press.acceptMoe(4) == 0 && press.getProgress() == 4 && input(press).getCount() == 4
+                && output(press).isEmpty(), "T08 condition lost: paused, progress and input kept");
+        helper.assertTrue(COMBINED.equals(press.getSelectedRecipeId()), "T11 selection unchanged");
+
+        setHeater(helper, press, LIT_CAMPFIRE);
+        helper.assertTrue(press.acceptMoe(100) == 4 && output(press).is(Items.LEATHER) && input(press).getCount() == 3,
+                "T09 condition back: resumes and completes (4 + 4 μMoE)");
+        helper.succeed();
+    }
+
+    /** T10: no MoE and no hunger from the hand crank while the condition is not met. */
+    @GameTest(template = EMPTY7)
+    public static void crankUsesNoFoodWhenEnvironmentUnmet(GameTestHelper helper) {
+        ProcessingBlockEntity press = environmentPress(helper, UNLIT_CAMPFIRE);
+        BlockPos crank = C.above();
+        helper.setBlock(crank, crank(Direction.DOWN));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        long accepted = HandCrankBlock.turn(helper.getLevel(), helper.absolutePos(crank), helper.getBlockState(crank), player);
+        helper.assertTrue(accepted == 0 && player.getFoodData().getExhaustionLevel() == 0 && press.getProgress() == 0,
+                "condition not met: crank supplies nothing and uses no food");
+        helper.succeed();
+    }
+
+    /** Cache: a change becomes visible only after EnvironmentCache.TTL_TICKS. */
+    @GameTest(template = EMPTY7, timeoutTicks = 300)
+    public static void environmentCacheDelaysChanges(GameTestHelper helper) {
+        ProcessingBlockEntity press = environmentPress(helper, UNLIT_CAMPFIRE);
+        helper.assertTrue(press.acceptMoe(4) == 0, "not met; the environment is now cached");
+        helper.setBlock(C.offset(1, 0, 0), LIT_CAMPFIRE); // no invalidation
+        helper.assertTrue(press.acceptMoe(4) == 0, "within the cache period the old (cold) value is used");
+        helper.runAfterDelay(EnvironmentCache.TTL_TICKS + 1, () -> {
+            helper.assertTrue(press.acceptMoe(4) == 4, "after the cache period the campfire counts");
             helper.succeed();
         });
     }

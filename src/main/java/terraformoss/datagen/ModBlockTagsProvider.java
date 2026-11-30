@@ -48,6 +48,13 @@ final class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.HAND_CRANK.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.MOSS_GRINDER.get());
 
+        // Environment sources (other mods can add their blocks to these tags)
+        tag(ModTags.Blocks.HEAT_SOURCES_LOW).addTag(BlockTags.CAMPFIRES);
+        tag(ModTags.Blocks.HEAT_SOURCES_MEDIUM).addTag(BlockTags.FIRE);
+        tag(ModTags.Blocks.COLD_SOURCES_LOW).add(Blocks.ICE);
+        tag(ModTags.Blocks.COLD_SOURCES_MEDIUM).add(Blocks.PACKED_ICE);
+        tag(ModTags.Blocks.COLD_SOURCES_HIGH).add(Blocks.BLUE_ICE);
+
         // Vanilla: breaking a block in this tag angers nearby piglins. No custom AI / tick logic.
         tag(BlockTags.GUARDED_BY_PIGLINS).add(ModBlocks.NETHER_INDUSTRIAL_MOSS_ORE.get());
     }

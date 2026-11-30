@@ -530,11 +530,11 @@ def moss_rod():
 
 
 def processing_gui():
-    """256x256 sheet: 176x206 background at (0,0); progress bar fill sprite (118x6) at (0,210).
+    """256x256 sheet: 176x236 background at (0,0); progress bar fill sprite (118x6) at (0,240).
 
     Layout must match ProcessingMenu / ProcessingScreen (slot and bar positions).
     """
-    w, h = 176, 206
+    w, h = 176, 236
     px = canvas(size=256)
     bg, light, shadow, black = (198, 198, 198), (255, 255, 255), (85, 85, 85), (0, 0, 0)
     for y in range(h):
@@ -566,27 +566,29 @@ def processing_gui():
                     c = inner
                 px[y][x] = rgba(c)
 
-    sunken(43, 23, 18, 18)    # input slot (item at 44,24)
-    sunken(115, 23, 18, 18)   # output slot (item at 116,24)
+    # Rows: environment text 18, slots 32, state 54, progress 66, bar 77, requirements 89/99, button 112,
+    # inventory label 142, player inventory 154 / hotbar 212 (ProcessingMenu / ProcessingScreen).
+    sunken(43, 31, 18, 18)    # input slot (item at 44,32)
+    sunken(115, 31, 18, 18)   # output slot (item at 116,32)
     for r in range(3):
         for c in range(9):
-            sunken(7 + 18 * c, 123 + 18 * r, 18, 18)
+            sunken(7 + 18 * c, 153 + 18 * r, 18, 18)
     for c in range(9):
-        sunken(7 + 18 * c, 181, 18, 18)
-    # arrow between the slots (JEI click area: ProcessingMenu.ARROW_X/Y/WIDTH/HEIGHT = 68, 25, 23, 13)
-    for y in range(29, 34):
+        sunken(7 + 18 * c, 211, 18, 18)
+    # arrow between the slots (JEI click area: ProcessingMenu.ARROW_X/Y/WIDTH/HEIGHT = 68, 33, 23, 13)
+    for y in range(37, 42):
         for x in range(68, 84):
             px[y][x] = rgba((139, 139, 139))
     for i in range(7):
-        for y in range(31 - i, 32 + i):
+        for y in range(39 - i, 40 + i):
             px[y][90 - i] = rgba((139, 139, 139))
-    # progress bar frame (fill area 118x6 at 29,73)
-    sunken(28, 72, 120, 8, inner=(100, 100, 100))
-    # (the work button at y 86..103 is a vanilla widget drawn by the screen)
+    # progress bar frame (fill area 118x6 at 29,78)
+    sunken(28, 77, 120, 8, inner=(100, 100, 100))
+    # (the work button at y 112..129 is a vanilla widget drawn by the screen)
     # progress bar fill sprite
-    for y in range(210, 216):
+    for y in range(240, 246):
         for x in range(118):
-            px[y][x] = rgba(lerp((150, 210, 90), (60, 120, 40), (y - 210) / 5))
+            px[y][x] = rgba(lerp((150, 210, 90), (60, 120, 40), (y - 240) / 5))
     return px
 
 

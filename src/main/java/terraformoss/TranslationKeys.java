@@ -42,6 +42,55 @@ public final class TranslationKeys {
     /** "Required MoE: %s" (formatted amount). */
     public static final String JEI_REQUIRED_MOE = JEI + "required_moe";
 
+    // ---- Environment (Phase 5) ----------------------------------------------------------------------
+    private static final String ENV = "environment." + Terraformoss.MOD_ID + ".";
+    /** Ranges of levels: "%s～%s", "%s or higher", "%s or lower" (arguments are level names). */
+    public static final String RANGE_BETWEEN = ENV + "range.between";
+    public static final String RANGE_AT_LEAST = ENV + "range.at_least";
+    public static final String RANGE_AT_MOST = ENV + "range.at_most";
+    /** "Temperature: %s" / "Humidity: %s" (current values). */
+    public static final String ENV_TEMPERATURE = ENV + "temperature";
+    public static final String ENV_HUMIDITY = ENV + "humidity";
+    /** "Required temperature: %s" / "Required humidity: %s" (GUI and JEI). */
+    public static final String ENV_REQUIRED_TEMPERATURE = ENV + "required_temperature";
+    public static final String ENV_REQUIRED_HUMIDITY = ENV + "required_humidity";
+    /** Shown instead of values when part of the range is not loaded. */
+    public static final String ENV_UNAVAILABLE = ENV + "unavailable";
+    /** GUI line "Temperature: %s  Humidity: %s". */
+    public static final String GUI_ENVIRONMENT = GUI + "environment";
+
+    // Environment command (/terraformoss environment)
+    private static final String COMMAND = "command." + Terraformoss.MOD_ID + ".environment.";
+    public static final String COMMAND_HEADER = COMMAND + "header";
+    public static final String COMMAND_BIOME = COMMAND + "biome";
+    public static final String COMMAND_DIMENSION_BASE = COMMAND + "dimension_base";
+    public static final String COMMAND_BASE_TEMPERATURE = COMMAND + "base_temperature";
+    public static final String COMMAND_BASE_HUMIDITY = COMMAND + "base_humidity";
+    public static final String COMMAND_HEATING = COMMAND + "heating";
+    public static final String COMMAND_COOLING = COMMAND + "cooling";
+    public static final String COMMAND_HUMIDIFYING = COMMAND + "humidifying";
+    public static final String COMMAND_DRYING = COMMAND + "drying";
+    public static final String COMMAND_WEATHER = COMMAND + "weather";
+    public static final String COMMAND_RESULT = COMMAND + "result";
+    public static final String COMMAND_INCOMPLETE = COMMAND + "incomplete";
+    public static final String COMMAND_NOT_LOADED = COMMAND + "not_loaded";
+
+    // Player environment HUD
+    private static final String HUD = "hud." + Terraformoss.MOD_ID + ".";
+    public static final String HUD_TITLE = HUD + "title";
+    public static final String KEY_CATEGORY = "key.categories." + Terraformoss.MOD_ID;
+    public static final String KEY_TOGGLE_ENVIRONMENT_HUD = "key." + Terraformoss.MOD_ID + ".toggle_environment_hud";
+
+    /** Name of a temperature level, e.g. "environment.terraformoss.temperature.warm". */
+    public static String temperatureLevel(String id) {
+        return ENV + "temperature." + id;
+    }
+
+    /** Name of a humidity level, e.g. "environment.terraformoss.humidity.humid". */
+    public static String humidityLevel(String id) {
+        return ENV + "humidity." + id;
+    }
+
     private TranslationKeys() {
     }
 

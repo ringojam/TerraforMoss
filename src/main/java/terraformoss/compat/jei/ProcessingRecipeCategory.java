@@ -18,13 +18,18 @@ import net.minecraft.world.level.ItemLike;
 import terraformoss.Terraformoss;
 import terraformoss.TranslationKeys;
 import terraformoss.core.energy.MoeUnits;
+import terraformoss.core.environment.EnvironmentCondition;
+import terraformoss.core.environment.HumidityLevel;
+import terraformoss.core.environment.TemperatureLevel;
+import terraformoss.environment.EnvironmentTexts;
 import terraformoss.recipe.ProcessingKind;
 import terraformoss.recipe.ProcessingRecipe;
 
 /**
  * One JEI category class for every {@link ProcessingKind} (Pressing / Grinding / Forming): input × count →
- * output × count, "Required MoE: n μMoE", and an optional operation hint. Displays the same recipe objects the
- * machines use. JEI's RecipeType ({@link #type}) is distinct from Minecraft's ({@code kind.recipeType()}).
+ * output × count, "Required MoE: n μMoE", required temperature / humidity (if any) and an optional operation
+ * hint. Displays the same recipe objects the machines use. JEI's RecipeType ({@link #type}) is distinct from
+ * Minecraft's ({@code kind.recipeType()}).
  */
 final class ProcessingRecipeCategory extends AbstractRecipeCategory<RecipeHolder<ProcessingRecipe>> {
     private static final Map<ProcessingKind, RecipeType<RecipeHolder<ProcessingRecipe>>> TYPES =
@@ -37,7 +42,10 @@ final class ProcessingRecipeCategory extends AbstractRecipeCategory<RecipeHolder
     }
 
     private static final int WIDTH = 140;
-    private static final int BASE_HEIGHT = 36;
+    /** Slots + "Required MoE". */
+    private static final int BASE_HEIGHT = 34;
+    /** Two lines for the environment condition (empty for recipes without one). */
+    private static final int ENVIRONMENT_HEIGHT = 22;
     private static final int HINT_HEIGHT = 20;
     private static final int TEXT_COLOR = 0xFF606060;
 
@@ -46,7 +54,8 @@ final class ProcessingRecipeCategory extends AbstractRecipeCategory<RecipeHolder
 
     ProcessingRecipeCategory(IGuiHelper guiHelper, ProcessingKind kind, ItemLike machine, @Nullable Component hint) {
         super(type(kind), Component.translatable(TranslationKeys.jeiCategory(kind)),
-                guiHelper.createDrawableItemLike(machine), WIDTH, BASE_HEIGHT + (hint != null ? HINT_HEIGHT : 0));
+                guiHelper.createDrawableItemLike(machine), WIDTH,
+                BASE_HEIGHT + ENVIRONMENT_HEIGHT + (hint != null ? HINT_HEIGHT : 0));
         this.hint = hint;
     }
 
@@ -75,10 +84,31 @@ final class ProcessingRecipeCategory extends AbstractRecipeCategory<RecipeHolder
                         MoeUnits.format(holder.value().requiredMoe())), WIDTH, 10)
                 .setPosition(0, 22, WIDTH, 10, HorizontalAlignment.CENTER, VerticalAlignment.TOP)
                 .setColor(TEXT_COLOR);
+        // Environment condition, read from the recipe itself (nothing is hard-coded for JEI).
+        EnvironmentCondition condition = holder.value().environment();
+        int y = BASE_HEIGHT;
+        Component temperature = EnvironmentTexts.range(condition.minTemperature(), condition.maxTemperature(),
+                (TemperatureLevel level) -> EnvironmentTexts.name(level));
+        if (temperature != null) {
+            addLine(builder, Component.translatable(TranslationKeys.ENV_REQUIRED_TEMPERATURE, temperature), y);
+            y += 11;
+        }
+        Component humidity = EnvironmentTexts.range(condition.minHumidity(), condition.maxHumidity(),
+                (HumidityLevel level) -> EnvironmentTexts.name(level));
+        if (humidity != null) {
+            addLine(builder, Component.translatable(TranslationKeys.ENV_REQUIRED_HUMIDITY, humidity), y);
+        }
         if (hint != null) {
             builder.addText(hint, WIDTH, HINT_HEIGHT)
-                    .setPosition(0, BASE_HEIGHT, WIDTH, HINT_HEIGHT, HorizontalAlignment.CENTER, VerticalAlignment.TOP)
+                    .setPosition(0, BASE_HEIGHT + ENVIRONMENT_HEIGHT, WIDTH, HINT_HEIGHT, HorizontalAlignment.CENTER,
+                            VerticalAlignment.TOP)
                     .setColor(TEXT_COLOR);
         }
+    }
+
+    private static void addLine(IRecipeExtrasBuilder builder, Component text, int y) {
+        builder.addText(text, WIDTH, 10)
+                .setPosition(0, y, WIDTH, 10, HorizontalAlignment.CENTER, VerticalAlignment.TOP)
+                .setColor(TEXT_COLOR);
     }
 }

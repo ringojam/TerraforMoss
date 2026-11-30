@@ -1,0 +1,14 @@
+{
+  "type": "terraformoss:pressing",
+  "environment": {
+    "min_temperature": "hot"
+  },
+  "ingredient": {
+    "item": "minecraft:kelp"
+  },
+  "input_count": 1,
+  "required_moe": 8,
+  "result": {
+    "id": "minecraft:dried_kelp"
+  }
+}

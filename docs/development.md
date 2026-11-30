@@ -46,6 +46,13 @@
 
 `runData` は `--existing src/main/resources` を指定しており、手書きテクスチャの存在をモデル生成時に検証します。
 
+## 開発用コマンド・ツール
+
+- `/terraformoss environment [<x> <y> <z>]`（権限 2）: その座標の温度・湿度の段階と内訳（バイオーム、基本段階、加熱・冷却・加湿・乾燥・天候の段階数）を表示。キャッシュを使わない最新値。
+- 環境 HUD: ゲーム画面左上に現在地の温度・湿度（段階名）。キー H（操作設定の「Terraformoss」→「環境HUDの表示切り替え」で変更可）で表示 / 非表示。
+- GameTest 用の空ストラクチャ: `py -I tools/structures/generate_empty_structure.py <name> <size>`（`empty`= 3×3×3、`empty7` = 7×7×7）。
+- 検証用レシピ（`recipe/<kind>/test/`、配布 jar から除外）: 粘土玉 ×1 / ×4 / ×8（レシピ選択）、昆布（高温以上）、雪玉（低温以下）、濡れたスポンジ（湿度 乾燥以下）、腐った肉（温暖～高温・湿度 普通以下）。開発環境の JEI でも確認できる。
+
 ## Windows 上の注意
 
 - コマンドは PowerShell から `.\gradlew.bat <task>` で実行します。

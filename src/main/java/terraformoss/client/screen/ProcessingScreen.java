@@ -23,8 +23,13 @@ import terraformoss.Terraformoss;
 import terraformoss.TranslationKeys;
 import terraformoss.content.blockentity.ProcessingBlockEntity;
 import terraformoss.core.energy.MoeUnits;
+import terraformoss.core.environment.EnvironmentCondition;
+import terraformoss.core.environment.EnvironmentSnapshot;
+import terraformoss.core.environment.HumidityLevel;
+import terraformoss.core.environment.TemperatureLevel;
 import terraformoss.core.processing.ProcessingProgress;
 import terraformoss.core.processing.ProcessingState;
+import terraformoss.environment.EnvironmentTexts;
 import terraformoss.menu.ProcessingMenu;
 import terraformoss.network.SelectRecipePayload;
 import terraformoss.recipe.ProcessingRecipe;
@@ -39,13 +44,20 @@ public class ProcessingScreen extends AbstractContainerScreen<ProcessingMenu> {
     private static final ResourceLocation TEXTURE = Terraformoss.id("textures/gui/processing.png");
     // Progress bar: frame is part of the background; the fill sprite sits below the background in the texture.
     private static final int BAR_X = 29;
-    private static final int BAR_Y = 73;
+    private static final int BAR_Y = 78;
     private static final int BAR_WIDTH = 118;
     private static final int BAR_HEIGHT = 6;
-    private static final int BAR_SPRITE_V = 210;
+    private static final int BAR_SPRITE_V = 240;
     private static final int BUTTON_WIDTH = 100;
     private static final int BUTTON_HEIGHT = 18;
-    private static final int BOTTOM_AREA_Y = 86;
+    // Text rows (layout shared with ProcessingMenu slot positions and the generated GUI texture)
+    private static final int ENVIRONMENT_Y = 18;
+    private static final int STATE_Y = 54;
+    private static final int PROGRESS_Y = 66;
+    private static final int REQUIREMENT_Y = 89;
+    private static final int BOTTOM_AREA_Y = 112;
+    private static final int COLOR_OK = 0x2E7D32;
+    private static final int COLOR_NG = 0xAA0000;
     private static final int HINT_WIDTH = 160;
     private static final int TEXT_COLOR = 0x404040;
 
@@ -82,7 +94,7 @@ public class ProcessingScreen extends AbstractContainerScreen<ProcessingMenu> {
         super(menu, playerInventory, title);
         this.operationHint = operationHint;
         imageWidth = 176;
-        imageHeight = 206;
+        imageHeight = 236;
         inventoryLabelY = imageHeight - 94;
     }
 
@@ -296,15 +308,17 @@ public class ProcessingScreen extends AbstractContainerScreen<ProcessingMenu> {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
+        renderEnvironment(graphics);
         ProcessingState state = menu.getState();
-        drawCentered(graphics, Component.translatable(TranslationKeys.processingState(state)).getVisualOrderText(), 47);
+        drawCentered(graphics, Component.translatable(TranslationKeys.processingState(state)).getVisualOrderText(), STATE_Y);
         long required = menu.getRequiredMoe();
         if (required > 0) {
             long progress = menu.getProgress();
             String percent = String.format(Locale.ROOT, "%.1f", ProcessingProgress.ratio(progress, required) * 100);
             drawCentered(graphics, Component.translatable(TranslationKeys.GUI_PROCESSING_PROGRESS,
-                    MoeUnits.formatProgress(progress, required), percent).getVisualOrderText(), 59);
+                    MoeUnits.formatProgress(progress, required), percent).getVisualOrderText(), PROGRESS_Y);
         }
+        renderRequirements(graphics);
         if (operationHint != null) {
             int y = BOTTOM_AREA_Y;
             for (FormattedCharSequence line : font.split(operationHint, HINT_WIDTH)) {
@@ -314,7 +328,58 @@ public class ProcessingScreen extends AbstractContainerScreen<ProcessingMenu> {
         }
     }
 
+    /** Current temperature / humidity at the machine, as computed by the server (shown for every recipe). */
+    private void renderEnvironment(GuiGraphics graphics) {
+        Component line;
+        if (menu.isEnvironmentComplete()) {
+            EnvironmentSnapshot environment = menu.getEnvironment();
+            line = Component.translatable(TranslationKeys.GUI_ENVIRONMENT,
+                    EnvironmentTexts.name(environment.temperature()), EnvironmentTexts.name(environment.humidity()));
+        } else {
+            line = Component.translatable(TranslationKeys.ENV_UNAVAILABLE);
+        }
+        drawCentered(graphics, line.getVisualOrderText(), ENVIRONMENT_Y);
+    }
+
+    /**
+     * Environment condition of the selected recipe (from the synced recipe data). Each line is green when the
+     * server-reported current value is inside the range, red otherwise. Whether the machine may run is decided by
+     * the server (ConditionStatus / state); the colours only explain it.
+     */
+    private void renderRequirements(GuiGraphics graphics) {
+        int index = menu.getSelectedIndex();
+        if (index < 0 || index >= candidates.size()) {
+            return;
+        }
+        EnvironmentCondition condition = candidates.get(index).value().environment();
+        if (!condition.isRestricted()) {
+            return;
+        }
+        EnvironmentSnapshot environment = menu.getEnvironment();
+        boolean known = menu.isEnvironmentComplete();
+        int y = REQUIREMENT_Y;
+        Component temperature = EnvironmentTexts.range(condition.minTemperature(), condition.maxTemperature(),
+                (TemperatureLevel level) -> EnvironmentTexts.name(level));
+        if (temperature != null) {
+            boolean ok = known && condition.temperatureOk(environment.temperature());
+            drawCentered(graphics, Component.translatable(TranslationKeys.ENV_REQUIRED_TEMPERATURE, temperature)
+                    .getVisualOrderText(), y, ok ? COLOR_OK : COLOR_NG);
+            y += font.lineHeight + 1;
+        }
+        Component humidity = EnvironmentTexts.range(condition.minHumidity(), condition.maxHumidity(),
+                (HumidityLevel level) -> EnvironmentTexts.name(level));
+        if (humidity != null) {
+            boolean ok = known && condition.humidityOk(environment.humidity());
+            drawCentered(graphics, Component.translatable(TranslationKeys.ENV_REQUIRED_HUMIDITY, humidity)
+                    .getVisualOrderText(), y, ok ? COLOR_OK : COLOR_NG);
+        }
+    }
+
     private void drawCentered(GuiGraphics graphics, FormattedCharSequence text, int y) {
-        graphics.drawString(font, text, (imageWidth - font.width(text)) / 2, y, TEXT_COLOR, false);
+        drawCentered(graphics, text, y, TEXT_COLOR);
+    }
+
+    private void drawCentered(GuiGraphics graphics, FormattedCharSequence text, int y, int color) {
+        graphics.drawString(font, text, (imageWidth - font.width(text)) / 2, y, color, false);
     }
 }

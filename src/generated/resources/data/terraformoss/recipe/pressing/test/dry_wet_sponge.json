@@ -1,0 +1,14 @@
+{
+  "type": "terraformoss:pressing",
+  "environment": {
+    "max_humidity": "dry"
+  },
+  "ingredient": {
+    "item": "minecraft:wet_sponge"
+  },
+  "input_count": 1,
+  "required_moe": 8,
+  "result": {
+    "id": "minecraft:sponge"
+  }
+}

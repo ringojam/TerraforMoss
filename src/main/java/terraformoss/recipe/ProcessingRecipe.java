@@ -15,6 +15,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
+import terraformoss.core.environment.EnvironmentCondition;
 
 /**
  * Single-input, single-output machine recipe driven by MoE. One record and one serializer class for every
@@ -27,14 +28,25 @@ import net.minecraft.world.level.Level;
  *   "ingredient": { "item": "terraformoss:moss_ball" },      // any Ingredient, e.g. { "tag": "..." }
  *   "input_count": 1,                                         // >= 1
  *   "result": { "id": "terraformoss:moss_plate", "count": 1 },  // non-empty, count 1..max stack
- *   "required_moe": 32                                        // μMoE, >= 1 (legacy name: required_work)
+ *   "required_moe": 32,                                       // μMoE, >= 1 (legacy name: required_work)
+ *   "environment": {                                          // optional (Phase 5); every bound optional
+ *     "min_temperature": "warm", "max_temperature": "hot",    // freezing cold cool normal warm hot scorching
+ *     "min_humidity": "arid", "max_humidity": "normal"        // arid dry normal humid saturated (inclusive)
+ *   }
  * }
  * }</pre>
+ * A recipe without "environment" ({@link EnvironmentCondition#NONE}) never looks at the environment.
  *
  * Uses vanilla {@link SingleRecipeInput}. A machine with several inputs will need its own RecipeInput.
  */
 public record ProcessingRecipe(ProcessingKind kind, Ingredient ingredient, int inputCount, ItemStack result,
-                               long requiredMoe) implements Recipe<SingleRecipeInput> {
+                               long requiredMoe, EnvironmentCondition environment) implements Recipe<SingleRecipeInput> {
+
+    /** Recipe without environment condition. */
+    public ProcessingRecipe(ProcessingKind kind, Ingredient ingredient, int inputCount, ItemStack result,
+                            long requiredMoe) {
+        this(kind, ingredient, inputCount, result, requiredMoe, EnvironmentCondition.NONE);
+    }
 
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {
@@ -88,14 +100,19 @@ public record ProcessingRecipe(ProcessingKind kind, Ingredient ingredient, int i
                     Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(ProcessingRecipe::ingredient),
                     ExtraCodecs.POSITIVE_INT.fieldOf("input_count").forGetter(ProcessingRecipe::inputCount),
                     RecipeCodecs.RESULT.fieldOf("result").forGetter(ProcessingRecipe::result),
-                    RecipeCodecs.REQUIRED_MOE.forGetter(ProcessingRecipe::requiredMoe)
-            ).apply(instance, (ingredient, count, result, moe) -> new ProcessingRecipe(kind, ingredient, count, result, moe)));
+                    RecipeCodecs.REQUIRED_MOE.forGetter(ProcessingRecipe::requiredMoe),
+                    RecipeCodecs.ENVIRONMENT.optionalFieldOf("environment", EnvironmentCondition.NONE)
+                            .forGetter(ProcessingRecipe::environment)
+            ).apply(instance, (ingredient, count, result, moe, environment) ->
+                    new ProcessingRecipe(kind, ingredient, count, result, moe, environment)));
             this.streamCodec = StreamCodec.composite(
                     Ingredient.CONTENTS_STREAM_CODEC, ProcessingRecipe::ingredient,
                     ByteBufCodecs.VAR_INT, ProcessingRecipe::inputCount,
                     ItemStack.STREAM_CODEC, ProcessingRecipe::result,
                     ByteBufCodecs.VAR_LONG, ProcessingRecipe::requiredMoe,
-                    (ingredient, count, result, moe) -> new ProcessingRecipe(kind, ingredient, count, result, moe));
+                    RecipeCodecs.ENVIRONMENT_STREAM_CODEC, ProcessingRecipe::environment,
+                    (ingredient, count, result, moe, environment) ->
+                            new ProcessingRecipe(kind, ingredient, count, result, moe, environment));
         }
 
         @Override
